@@ -1,16 +1,9 @@
 import Image from 'next/image'
 import { BarChart3, CalendarDays, Newspaper } from 'lucide-react'
-import { getPublicContent } from '@/lib/public-content'
-
-const budgetItems = [
-  ['Pembangunan Nagari', 42],
-  ['Penyelenggaraan Pemerintahan', 28],
-  ['Pemberdayaan Masyarakat', 18],
-  ['Pembinaan Kemasyarakatan', 12],
-] as const
+import { getPublicCmsData } from '@/lib/cms-store'
 
 export default async function NewsPage() {
-  const { docs } = await getPublicContent()
+  const { berita: docs, apbNagari } = await getPublicCmsData()
 
   return (
     <main className="bg-slate-50">
@@ -85,26 +78,27 @@ export default async function NewsPage() {
           <aside className="rounded-3xl bg-emerald-900 p-7 text-white">
             <BarChart3 className="text-amber-300" />
             <p className="mt-6 text-xs font-black uppercase tracking-widest text-amber-300">
-              APBNagari 2025
+              APBNagari {apbNagari.tahun}
             </p>
             <h2 className="mt-2 font-serif text-3xl font-bold">
-              Rp 2,84 Miliar
+              {apbNagari.totalBelanjaLabel}
             </h2>
             <p className="mt-2 text-sm text-emerald-100/70">
-              Total belanja nagari untuk pelayanan, pembangunan, pembinaan, dan
-              pemberdayaan masyarakat.
+              {apbNagari.deskripsi}
             </p>
             <div className="mt-8 space-y-5">
-              {budgetItems.map(([label, value]) => (
-                <div key={label}>
+              {apbNagari.alokasi.map((item) => (
+                <div key={item.id}>
                   <div className="mb-2 flex justify-between text-xs">
-                    <span>{label}</span>
-                    <b>{value}%</b>
+                    <span>{item.bidang}</span>
+                    <b>{item.persentase}%</b>
                   </div>
                   <div className="h-2 rounded-full bg-white/10">
                     <div
                       className="h-2 rounded-full bg-amber-400"
-                      style={{ width: `${value}%` }}
+                      style={{
+                        width: `${Math.min(100, Math.max(0, item.persentase))}%`,
+                      }}
                     />
                   </div>
                 </div>

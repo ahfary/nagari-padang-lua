@@ -1,5 +1,7 @@
 'use server'
 
+import { updateTag } from 'next/cache'
+import { CMS_CACHE_TAG } from '@/lib/cms-store'
 import {
   addApplication,
   findApplication,
@@ -57,7 +59,7 @@ export async function submitApplication(
 
   const ticket = `PL-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`
 
-  addApplication({
+  await addApplication({
     kodeTiket: ticket,
     namaPemohon: nama,
     nik,
@@ -67,6 +69,7 @@ export async function submitApplication(
     tanggalPengajuan: new Date().toISOString().slice(0, 10),
     status: 'Menunggu',
   })
+  updateTag(CMS_CACHE_TAG)
 
   return {
     ok: true,
@@ -86,7 +89,7 @@ export async function trackApplication(
     return { ok: false, message: 'Masukkan kode tiket dan NIK yang valid.' }
   }
 
-  const doc = findApplication(ticket, nik)
+  const doc = await findApplication(ticket, nik)
   return doc
     ? {
         ok: true,

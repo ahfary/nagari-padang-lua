@@ -1,6 +1,9 @@
 import { DataDashboard } from '@/components/data/DataDashboard'
+import { getPublicCmsData } from '@/lib/cms-store'
 
-export default function DataPage() {
+export default async function DataPage() {
+  const { jorong, sdgs } = await getPublicCmsData()
+
   return (
     <main className="bg-slate-50">
       <section className="bg-emerald-950 py-16 text-white">
@@ -16,7 +19,7 @@ export default function DataPage() {
         </div>
       </section>
       <section className="page-shell">
-        <DataDashboard />
+        <DataDashboard jorongList={jorong} sdgs={sdgs} />
       </section>
     </main>
   )

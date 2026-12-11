@@ -14,45 +14,7 @@ import {
   YAxis,
 } from 'recharts'
 import { HeartHandshake, Home, Target, Users } from 'lucide-react'
-
-const rows = [
-  {
-    name: 'Padang Lua I',
-    penduduk: 1984,
-    laki: 991,
-    perempuan: 993,
-    rlh: 482,
-    rtlh: 54,
-    pkh: 83,
-  },
-  {
-    name: 'Padang Lua II',
-    penduduk: 1763,
-    laki: 874,
-    perempuan: 889,
-    rlh: 441,
-    rtlh: 61,
-    pkh: 76,
-  },
-  {
-    name: 'Salimpariak',
-    penduduk: 1587,
-    laki: 796,
-    perempuan: 791,
-    rlh: 402,
-    rtlh: 48,
-    pkh: 69,
-  },
-  {
-    name: 'Bintuangan',
-    penduduk: 1508,
-    laki: 750,
-    perempuan: 758,
-    rlh: 379,
-    rtlh: 60,
-    pkh: 72,
-  },
-]
+import type { JorongRecord, SdgsData } from '@/lib/cms-types'
 
 const tabs = [
   'Kependudukan',
@@ -62,28 +24,41 @@ const tabs = [
   'Potensi Nagari',
 ]
 
-const sdgItems = [
-  { name: 'Desa Tanpa Kemiskinan', score: 72 },
-  { name: 'Desa Sehat dan Sejahtera', score: 84 },
-  { name: 'Pendidikan Desa Berkualitas', score: 79 },
-  { name: 'Konsumsi dan Produksi Sadar Lingkungan', score: 68 },
-  { name: 'Desa Berjejaring', score: 81 },
-  { name: 'Kelembagaan Desa Dinamis', score: 75 },
-]
-
-export function DataDashboard() {
+export function DataDashboard({
+  jorongList,
+  sdgs,
+}: {
+  jorongList: JorongRecord[]
+  sdgs: SdgsData
+}) {
   const [jorong, setJorong] = useState('Semua Jorong')
   const [tab, setTab] = useState(tabs[0])
+
+  const rows = useMemo(
+    () =>
+      jorongList.map((item) => ({
+        name: item.nama,
+        penduduk: item.lakiLaki + item.perempuan,
+        laki: item.lakiLaki,
+        perempuan: item.perempuan,
+        rlh: item.rlh,
+        rtlh: item.rtlh,
+        pkh: item.pkh,
+      })),
+    [jorongList],
+  )
 
   const data = useMemo(
     () =>
       jorong === 'Semua Jorong' ? rows : rows.filter((r) => r.name === jorong),
-    [jorong],
+    [jorong, rows],
   )
   const total = data.reduce((sum, r) => sum + r.penduduk, 0)
   const male = data.reduce((sum, r) => sum + r.laki, 0)
+  const female = Math.max(1, total - male)
   const rlh = data.reduce((sum, r) => sum + r.rlh, 0)
   const rtlh = data.reduce((sum, r) => sum + r.rtlh, 0)
+  const totalHouses = Math.max(1, rlh + rtlh)
   const pkh = data.reduce((sum, r) => sum + r.pkh, 0)
 
   const kpis = [
@@ -95,7 +70,7 @@ export function DataDashboard() {
     },
     {
       label: 'Rasio Gender',
-      value: `${Math.round((male / (total - male)) * 100)} : 100`,
+      value: `${Math.round((male / female) * 100)} : 100`,
       icon: Target,
       note: 'Laki-laki : perempuan',
     },
@@ -103,7 +78,7 @@ export function DataDashboard() {
       label: 'Rumah Layak',
       value: rlh.toLocaleString('id-ID'),
       icon: Home,
-      note: `${Math.round((rlh / (rlh + rtlh)) * 100)}% dari total rumah`,
+      note: `${Math.round((rlh / totalHouses) * 100)}% dari total rumah`,
     },
     {
       label: 'Penerima PKH',
@@ -227,22 +202,24 @@ export function DataDashboard() {
 
       <div className="mt-6 panel">
         <div className="mb-5 flex items-center justify-between">
-          <h3 className="font-bold">Capaian 18 Tujuan SDGs Nagari</h3>
-          <b className="text-2xl text-emerald-800">76,4</b>
+          <h3 className="font-bold">Capaian Tujuan SDGs Nagari</h3>
+          <b className="text-2xl text-emerald-800">
+            {sdgs.skorUtama.toFixed(1).replace('.', ',')}
+          </b>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
-          {sdgItems.map(({ name, score }, i) => (
-            <div key={name}>
+          {sdgs.items.map(({ id, nama, skor }, i) => (
+            <div key={id}>
               <div className="mb-2 flex justify-between text-xs font-semibold">
                 <span>
-                  {i + 1}. {name}
+                  {i + 1}. {nama}
                 </span>
-                <span>{score}%</span>
+                <span>{skor}%</span>
               </div>
               <div className="h-2 rounded-full bg-slate-100">
                 <div
                   className="h-2 rounded-full bg-gradient-to-r from-emerald-700 to-amber-400"
-                  style={{ width: `${score}%` }}
+                  style={{ width: `${Math.min(100, Math.max(0, skor))}%` }}
                 />
               </div>
             </div>
