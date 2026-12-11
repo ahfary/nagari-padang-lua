@@ -12,8 +12,33 @@ import {
   Users,
   WalletCards,
 } from 'lucide-react'
-import { getPublicCmsData } from '@/lib/cms-store'
-import { computeJorongTotals } from '@/lib/cms-types'
+
+const stats = [
+  {
+    label: 'Total Penduduk',
+    value: '6.842',
+    note: '3.411 laki-laki · 3.431 perempuan',
+    icon: Users,
+  },
+  {
+    label: 'Kepala Keluarga',
+    value: '1.927',
+    note: 'Tersebar di 4 jorong',
+    icon: WalletCards,
+  },
+  {
+    label: 'Luas Wilayah',
+    value: '7,42 km²',
+    note: 'Kawasan permukiman & pertanian',
+    icon: Map,
+  },
+  {
+    label: 'Kelayakan Rumah',
+    value: '1.704 RLH',
+    note: '223 rumah perlu intervensi',
+    icon: Home,
+  },
+] as const
 
 const quickServices = [
   {
@@ -63,37 +88,7 @@ const potentials = [
   },
 ] as const
 
-export default async function HomePage() {
-  const { profile, jorong } = await getPublicCmsData()
-  const totals = computeJorongTotals(jorong)
-
-  const stats = [
-    {
-      label: 'Total Penduduk',
-      value: totals.penduduk.toLocaleString('id-ID'),
-      note: `${totals.lakiLaki.toLocaleString('id-ID')} laki-laki · ${totals.perempuan.toLocaleString('id-ID')} perempuan`,
-      icon: Users,
-    },
-    {
-      label: 'Kepala Keluarga',
-      value: profile.kepalaKeluarga.toLocaleString('id-ID'),
-      note: `Tersebar di ${jorong.length} jorong`,
-      icon: WalletCards,
-    },
-    {
-      label: 'Luas Wilayah',
-      value: profile.luasWilayah,
-      note: 'Kawasan permukiman & pertanian',
-      icon: Map,
-    },
-    {
-      label: 'Kelayakan Rumah',
-      value: `${totals.rlh.toLocaleString('id-ID')} RLH`,
-      note: `${totals.rtlh.toLocaleString('id-ID')} rumah perlu intervensi`,
-      icon: Home,
-    },
-  ]
-
+export default function HomePage() {
   return (
     <main>
       <section className="relative min-h-[650px] overflow-hidden bg-emerald-950">
@@ -115,10 +110,13 @@ export default async function HomePage() {
             <h1 className="font-serif text-5xl font-bold leading-[1.05] tracking-tight sm:text-7xl">
               Padang Lua,
               <br />
-              <span className="text-amber-300">{profile.heroTagline}</span>
+              <span className="text-amber-300">
+                Nagari yang tumbuh bersama.
+              </span>
             </h1>
             <p className="mt-7 max-w-2xl text-lg leading-8 text-emerald-50/85">
-              {profile.heroDeskripsi}
+              Akses informasi, data pembangunan, layanan administrasi, dan peta
+              wilayah nagari secara terbuka dalam satu pintu.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
@@ -161,10 +159,19 @@ export default async function HomePage() {
       <section className="mx-auto grid max-w-7xl gap-12 px-5 py-24 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
         <div>
           <p className="section-kicker">Sambutan Wali Nagari</p>
-          <h2 className="section-title">{profile.sambutanJudul}</h2>
-          <p className="mt-6 leading-8 text-slate-600">{profile.sambutanTeks}</p>
+          <h2 className="section-title">
+            Melayani dengan data,
+            <br />
+            membangun dengan kebersamaan.
+          </h2>
+          <p className="mt-6 leading-8 text-slate-600">
+            Assalamu&apos;alaikum Warahmatullahi Wabarakatuh. Portal ini menjadi
+            ikhtiar kami menghadirkan pemerintahan nagari yang terbuka dan mudah
+            dijangkau. Mari bersama menjaga semangat gotong royong serta
+            mendorong kemajuan di Padang Lua.
+          </p>
           <p className="mt-5 font-serif text-xl font-bold text-emerald-900">
-            {profile.waliNagari}
+            H. Yusrizal, S.Ag.
           </p>
           <p className="text-sm text-slate-500">Wali Nagari Padang Lua</p>
         </div>
