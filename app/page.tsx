@@ -2,8 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import {
   ArrowRight,
+  Award,
   BarChart3,
-  Building2,
   CalendarDays,
   FileText,
   Home,
@@ -11,6 +11,8 @@ import {
   Map,
   MapPinned,
   Newspaper,
+  Quote,
+  ShieldCheck,
   Sprout,
   Store,
   Users,
@@ -19,7 +21,12 @@ import {
 import { getPublicCmsData } from '@/lib/cms-store'
 import { computeJorongTotals } from '@/lib/cms-types'
 import { HeroCarousel, type CarouselSlide } from '@/components/home/HeroCarousel'
-import { HoverOverlayCard } from '@/components/ui/HoverInfoCard'
+import { AnnouncementTicker } from '@/components/home/AnnouncementTicker'
+import { PopulationRings } from '@/components/home/PopulationRings'
+import { GalleryShowcase } from '@/components/home/GalleryShowcase'
+import { HoverExpandBox, HoverOverlayCard } from '@/components/ui/HoverInfoCard'
+import { Reveal } from '@/components/ui/Reveal'
+import { WaliNagariFrame } from '@/components/ui/WaliNagariFrame'
 
 export default async function HomePage() {
   const { profile, jorong, apbNagari, berita, sdgs } = await getPublicCmsData()
@@ -65,7 +72,10 @@ export default async function HomePage() {
       primaryCta: { label: 'Lihat Infografis Data', href: '/data' },
       secondaryCta: { label: 'Kenali Profil Nagari', href: '/profil' },
       spotlights: [
-        { label: 'Indeks SDGs Nagari', value: `${sdgs.skorUtama.toFixed(1).replace('.', ',')} / 100` },
+        {
+          label: 'Indeks SDGs Nagari',
+          value: `${sdgs.skorUtama.toFixed(1).replace('.', ',')} / 100`,
+        },
         { label: 'Penerima PKH Aktif', value: `${totals.pkh.toLocaleString('id-ID')} KK` },
         { label: 'Sentra Ekonomi', value: 'Pasar Padang Lua' },
       ],
@@ -73,7 +83,7 @@ export default async function HomePage() {
     {
       id: 'budaya-marawa',
       tabLabel: 'Adat & Budaya',
-      kicker: 'Adat Basandi Syarak · Saiyo Sakato',
+      kicker: 'Adat Basandi Syarak · Marawa Minangkabau',
       titleLead: 'Berakar pada Adat,',
       titleHighlight: 'Maju dengan Kebersamaan.',
       description:
@@ -101,10 +111,35 @@ export default async function HomePage() {
       primaryCta: { label: 'Buka Peta Interaktif', href: '/peta' },
       secondaryCta: { label: 'Statistik Hunian', href: '/data' },
       spotlights: [
-        { label: 'Rumah Layak Huni', value: `${totals.rlh.toLocaleString('id-ID')} (${rlhPercent}%)` },
+        {
+          label: 'Rumah Layak Huni',
+          value: `${totals.rlh.toLocaleString('id-ID')} (${rlhPercent}%)`,
+        },
         { label: 'Perlu Intervensi', value: `${totals.rtlh.toLocaleString('id-ID')} RTLH` },
         { label: 'Skala Peta Resmi', value: '1 : 5.500 (2024)' },
       ],
+    },
+  ]
+
+  const tickerItems = [
+    ...berita.map((b) => ({
+      id: b.id,
+      category: b.kategori,
+      label: b.judul,
+      href: '/berita',
+    })),
+    {
+      id: 'layanan-online',
+      category: 'Layanan',
+      label:
+        'Pengajuan Surat Domisili, SKTM, SKU & Pengantar KTP/KK kini tersedia 24 jam secara online.',
+      href: '/layanan',
+    },
+    {
+      id: 'apbn-info',
+      category: `APBNagari ${apbNagari.tahun}`,
+      label: `Total belanja nagari ${apbNagari.totalBelanjaLabel} — pantau alokasi secara terbuka.`,
+      href: '/berita',
     },
   ]
 
@@ -117,7 +152,7 @@ export default async function HomePage() {
       accent: 'crimson' as const,
       detailBadge: 'Demografi Nagari',
       detailTitle: 'Sebaran Penduduk 4 Jorong',
-      detailText: `Penduduk Nagari Padang Lua terdata sebanyak ${totals.penduduk.toLocaleString('id-ID')} jiwa dengan komposisi seimbang antara laki-laki dan perempuan di seluruh jorong.`,
+      detailText: `Penduduk Nagari Padang Lua terdata sebanyak ${totals.penduduk.toLocaleString('id-ID')} jiwa dengan komposisi seimbang di seluruh jorong.`,
       detailMetrics: [
         { label: 'Laki-laki', value: `${totals.lakiLaki.toLocaleString('id-ID')} jiwa` },
         { label: 'Perempuan', value: `${totals.perempuan.toLocaleString('id-ID')} jiwa` },
@@ -133,7 +168,7 @@ export default async function HomePage() {
       accent: 'gold' as const,
       detailBadge: 'Kependudukan & Sosial',
       detailTitle: 'Basis Keluarga Terdata',
-      detailText: `Rata-rata ${avgPerKk} jiwa per Kepala Keluarga. Data KK menjadi rujukan utama layanan surat administrasi dan penyaluran bantuan sosial tepat sasaran.`,
+      detailText: `Rata-rata ${avgPerKk} jiwa per Kepala Keluarga. Data KK menjadi rujukan utama layanan surat administrasi dan penyaluran bantuan sosial.`,
       detailMetrics: [
         { label: 'Jumlah Jorong', value: `${jorong.length} Wilayah` },
         { label: 'Penerima PKH', value: `${totals.pkh.toLocaleString('id-ID')} KK` },
@@ -150,7 +185,7 @@ export default async function HomePage() {
       detailBadge: 'Geografis & Batas',
       detailTitle: 'Wilayah Strategis Banuhampu',
       detailText:
-        'Terletak di kaki Gunung Marapi dan berbatasan langsung dengan jalur utama menuju Bukittinggi. Batas administrasi resmi ditetapkan melalui pemetaan bersama LPPM UNAND 2024.',
+        'Terletak di kaki Gunung Marapi dan berbatasan langsung dengan jalur utama menuju Bukittinggi. Batas resmi ditetapkan bersama LPPM UNAND 2024.',
       detailMetrics: [
         { label: 'Kode Wilayah', value: '13.06.06.2001' },
         { label: 'Skala Peta', value: '1 : 5.500' },
@@ -167,7 +202,7 @@ export default async function HomePage() {
       detailBadge: 'Indikator Hunian',
       detailTitle: `${rlhPercent}% Hunian Layak`,
       detailText:
-        'Penilaian kelayakan mencakup kondisi atap, dinding, lantai, sanitasi, dan akses air bersih untuk menentukan prioritas program bedah rumah nagari.',
+        'Penilaian kelayakan mencakup kondisi atap, dinding, lantai, sanitasi, dan akses air bersih untuk prioritas bedah rumah nagari.',
       detailMetrics: [
         { label: 'Layak (RLH)', value: `${totals.rlh.toLocaleString('id-ID')} unit` },
         { label: 'RTLH', value: `${totals.rtlh.toLocaleString('id-ID')} unit` },
@@ -180,27 +215,27 @@ export default async function HomePage() {
   const quickServices = [
     {
       title: 'Layanan Surat Online',
-      desc: 'Ajukan kebutuhan administrasi tanpa antre panjang.',
+      desc: 'Ajukan surat keterangan & sampaikan aspirasi warga secara daring.',
       icon: FileText,
       href: '/layanan',
       accent: 'crimson' as const,
       detailBadge: 'Pelayanan Satu Pintu',
       detailText:
-        'Melayani Surat Domisili, SKTM, Surat Keterangan Usaha (SKU), dan Pengantar KTP/KK secara daring lengkap dengan kode tiket pelacakan status.',
+        'Melayani Surat Domisili, SKTM, Surat Keterangan Usaha (SKU), Pengantar KTP/KK, serta saluran Pengaduan & Aspirasi Warga.',
       detailMetrics: [
         { label: 'Biaya Layanan', value: 'Gratis (Rp 0)' },
-        { label: 'Estimasi Verifikasi', value: '1 Hari Kerja' },
+        { label: 'Verifikasi', value: '1 Hari Kerja' },
       ],
     },
     {
       title: 'WebGIS Kelayakan Rumah',
-      desc: 'Pantau sebaran RLH dan RTLH di setiap jorong.',
+      desc: 'Pantau sebaran RLH dan RTLH di setiap jorong secara visual.',
       icon: MapPinned,
       href: '/peta',
       accent: 'gold' as const,
       detailBadge: 'Peta Interaktif 2024',
       detailText:
-        'Menampilkan lapisan peta resmi 2024, poligon 4 jorong, filter status hunian, dan ringkasan indikator rumah secara visual dan interaktif.',
+        'Menampilkan lapisan peta resmi 2024, poligon 4 jorong, filter status hunian, dan unduhan peta PDF resmi.',
       detailMetrics: [
         { label: 'Sumber Batas', value: 'LPPM UNAND' },
         { label: 'Unduh Peta', value: 'Format PDF' },
@@ -228,10 +263,10 @@ export default async function HomePage() {
       accent: 'crimson' as const,
       detailBadge: `APBNagari ${apbNagari.tahun}`,
       detailText:
-        'Menyajikan porsi belanja pemerintahan, pembangunan, pemberdayaan, dan pembinaan masyarakat bersama kabar kegiatan nagari terkini.',
+        'Menyajikan porsi belanja pemerintahan, pembangunan, pemberdayaan, dan pembinaan masyarakat bersama kabar kegiatan nagari.',
       detailMetrics: [
         { label: 'Total Belanja', value: apbNagari.totalBelanjaLabel },
-        { label: 'Bidang Alokasi', value: `${apbNagari.alokasi.length} Sektor` },
+        { label: 'Alokasi', value: `${apbNagari.alokasi.length} Bidang` },
       ],
     },
   ]
@@ -261,7 +296,7 @@ export default async function HomePage() {
       accent: 'gold' as const,
       detailBadge: 'Sektor Unggulan 02',
       detailText:
-        'Pasar Padang Lua merupakan pusat transaksi sayur-mayur dan UMKM strategis yang menghubungkan petani dataran tinggi dengan pedagang lintas kabupaten/kota.',
+        'Pasar Padang Lua merupakan pusat transaksi sayur-mayur dan UMKM strategis yang menghubungkan petani dataran tinggi dengan pedagang lintas daerah.',
       detailMetrics: [
         { label: 'Dukungan Nagari', value: 'SKU & UMKM' },
         { label: 'Jangkauan', value: 'Regional Sumbar' },
@@ -277,7 +312,7 @@ export default async function HomePage() {
       accent: 'obsidian' as const,
       detailBadge: 'Sektor Unggulan 03',
       detailText:
-        'Filosofi Adat Basandi Syarak, Syarak Basandi Kitabullah serta semangat Saiyo Sakato menggerakkan kegiatan gotong royong, pendidikan surau, dan festival anak nagari.',
+        'Filosofi Adat Basandi Syarak, Syarak Basandi Kitabullah serta semangat Saiyo Sakato menggerakkan gotong royong, surau, dan festival anak nagari.',
       detailMetrics: [
         { label: 'Kelembagaan', value: 'Bamus & KAN' },
         { label: 'Aktivitas', value: 'Gotong Royong' },
@@ -287,273 +322,446 @@ export default async function HomePage() {
     },
   ]
 
+  const aparaturList = [
+    {
+      role: 'Sekretaris Nagari',
+      name: profile.sekretarisNagari,
+      note: 'Administrasi, arsip & koordinasi layanan kantor nagari.',
+      badge: 'Sekretariat',
+    },
+    ...jorong.map((j) => ({
+      role: `Kepala Jorong ${j.nama}`,
+      name: j.kepalaJorong,
+      note: `Pelayanan wilayah ${(j.lakiLaki + j.perempuan).toLocaleString('id-ID')} jiwa · ${j.rlh} RLH · ${j.pkh} PKH.`,
+      badge: j.nama,
+    })),
+  ]
+
   const latestNews = berita.slice(0, 3)
 
   return (
-    <main>
+    <main className="animate-page-enter">
       <HeroCarousel slides={slides} />
 
-      {/* Floating High-Contrast KPI Cards */}
-      <section className="relative z-20 mx-auto -mt-12 grid max-w-7xl gap-5 px-5 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((item) => {
-          const Icon = item.icon
-          return (
-            <HoverOverlayCard
-              key={item.label}
-              accent={item.accent}
-              detailBadge={item.detailBadge}
-              detailTitle={item.detailTitle}
-              detailText={item.detailText}
-              detailMetrics={item.detailMetrics}
-              detailHref={item.detailHref}
-              detailHrefLabel={item.detailHrefLabel}
-              className="min-h-[265px]"
-            >
-              <div className="flex items-start justify-between">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-stone-600">
-                  {item.label}
-                </p>
-                <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300 shadow-sm">
-                  <Icon size={18} />
-                </span>
-              </div>
-              <p className="mt-4 text-3xl font-black tracking-tight text-stone-950">
-                {item.value}
-              </p>
-              <p className="mt-1.5 text-xs font-semibold text-stone-600">
-                {item.note}
-              </p>
-            </HoverOverlayCard>
-          )
-        })}
-      </section>
+      {/* Live Running Announcement Ticker + WIB Clock */}
+      <AnnouncementTicker items={tickerItems} />
 
-      {/* Sambutan Wali Nagari + 4 Layanan Cepat */}
-      <section className="mt-16 bg-white py-20">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-[0.88fr_1.12fr] lg:items-center">
-          <div className="relative rounded-3xl border border-stone-200 bg-[#faf7f0] p-8 shadow-sm sm:p-10">
-            <div className="marawa-rule absolute inset-x-8 top-0 h-1.5 rounded-b-full" />
-            <p className="section-kicker">Sambutan Wali Nagari</p>
-            <h2 className="section-title text-3xl sm:text-4xl">
-              {profile.sambutanJudul}
-            </h2>
-            <p className="mt-6 text-base leading-8 text-stone-700">
-              {profile.sambutanTeks}
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 pt-6">
-              <div>
-                <p className="font-serif text-xl font-bold text-stone-950">
-                  {profile.waliNagari}
-                </p>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
-                  Wali Nagari {profile.namaNagari.replace(/^Nagari\s+/i, '')}
-                </p>
-              </div>
-              <Link
-                href="/profil"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-950 px-4 py-2.5 text-xs font-extrabold text-amber-300 transition hover:bg-emerald-800 hover:text-white"
-              >
-                Profil Lengkap <ArrowRight size={14} />
-              </Link>
-            </div>
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2">
-            {quickServices.map((service) => {
-              const Icon = service.icon
-              return (
+      {/* Band 2: KPI Bento Strip with Staggered Entrance */}
+      <section className="mx-auto max-w-7xl px-5 pt-12">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {stats.map((item, idx) => {
+            const Icon = item.icon
+            return (
+              <Reveal key={item.label} variant="up" delay={idx * 85} immediate>
                 <HoverOverlayCard
-                  key={service.title}
-                  accent={service.accent}
-                  detailBadge={service.detailBadge}
-                  detailTitle={service.title}
-                  detailText={service.detailText}
-                  detailMetrics={service.detailMetrics}
-                  detailHref={service.href}
-                  detailHrefLabel={`Buka ${service.title}`}
-                  className="min-h-[270px]"
-                >
-                  <span className="inline-flex rounded-xl bg-emerald-800 p-3 text-white shadow-md shadow-emerald-950/15">
-                    <Icon size={22} />
-                  </span>
-                  <h3 className="mt-5 font-serif text-xl font-bold text-stone-950">
-                    {service.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-stone-600">
-                    {service.desc}
-                  </p>
-                </HoverOverlayCard>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Potensi Unggulan Nagari */}
-      <section className="py-20">
-        <div className="mx-auto max-w-7xl px-5">
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <p className="section-kicker">Potensi Unggulan</p>
-              <h2 className="section-title">
-                Dari nagari, untuk masa depan.
-              </h2>
-            </div>
-            <Link
-              href="/data"
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-stone-950 bg-white px-5 py-2.5 text-sm font-extrabold text-stone-950 transition hover:bg-stone-950 hover:text-amber-300"
-            >
-              Lihat semua data potensi <ArrowRight size={16} />
-            </Link>
-          </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {potentials.map((item) => {
-              const Icon = item.icon
-              return (
-                <HoverOverlayCard
-                  key={item.title}
                   accent={item.accent}
                   detailBadge={item.detailBadge}
-                  detailTitle={item.title}
+                  detailTitle={item.detailTitle}
                   detailText={item.detailText}
                   detailMetrics={item.detailMetrics}
                   detailHref={item.detailHref}
                   detailHrefLabel={item.detailHrefLabel}
-                  className="min-h-[295px]"
+                  className="min-h-[265px]"
                 >
-                  <span className="inline-block rounded-full border border-amber-500/40 bg-amber-100 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
-                    {item.tag}
-                  </span>
-                  <div className="mt-6 inline-flex rounded-2xl bg-emerald-950 p-3.5 text-amber-300">
-                    <Icon size={28} />
+                  <div className="flex items-start justify-between">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-stone-600">
+                      {item.label}
+                    </p>
+                    <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300 shadow-sm">
+                      <Icon size={18} />
+                    </span>
                   </div>
-                  <h3 className="mt-5 font-serif text-2xl font-bold text-stone-950">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-7 text-stone-700">
-                    {item.desc}
+                  <p className="mt-4 text-3xl font-black tracking-tight text-stone-950">
+                    {item.value}
+                  </p>
+                  <p className="mt-1.5 text-xs font-semibold text-stone-600">
+                    {item.note}
                   </p>
                 </HoverOverlayCard>
+              </Reveal>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* Band 3: Sambutan Wali Nagari + Bingkai Foto + Jajaran Aparatur Nagari */}
+      <section className="mt-16 border-y border-stone-200/80 bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <Reveal variant="right" className="lg:col-span-5">
+              <WaliNagariFrame
+                name={profile.waliNagari}
+                nagariName={profile.namaNagari}
+                fotoUrl={profile.fotoWaliNagari}
+                title={`Wali Nagari ${profile.namaNagari.replace(/^Nagari\s+/i, '')}`}
+              />
+            </Reveal>
+
+            <Reveal variant="left" delay={110} className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-50 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-amber-900">
+                <Landmark size={13} className="text-emerald-800" /> Sambutan
+                Wali Nagari
+              </div>
+
+              <h2 className="mt-5 font-serif text-3xl font-bold leading-[1.12] tracking-tight text-stone-950 sm:text-5xl">
+                {profile.sambutanJudul}
+              </h2>
+
+              <div className="relative mt-7 rounded-2xl border border-stone-200 bg-[#faf7f0] p-6 sm:p-8">
+                <div className="marawa-vertical absolute inset-y-4 left-0 w-1.5 rounded-r-full" />
+                <Quote size={26} className="mb-3 text-emerald-800/35" />
+                <p className="text-base leading-8 text-stone-700 sm:text-[17px]">
+                  {profile.sambutanTeks}
+                </p>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 pt-6">
+                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-800">
+                  Pemerintah {profile.namaNagari} · {profile.kecamatan}
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <Link
+                    href="/profil"
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-950 px-5 py-3 text-xs font-extrabold text-amber-300 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-800 hover:text-white"
+                  >
+                    Profil &amp; Struktur <ArrowRight size={15} />
+                  </Link>
+                  <Link
+                    href="/layanan"
+                    className="inline-flex items-center gap-2 rounded-xl border-2 border-stone-900 bg-white px-5 py-3 text-xs font-extrabold text-stone-950 transition hover:-translate-y-0.5 hover:bg-stone-950 hover:text-amber-300"
+                  >
+                    Layanan Warga
+                  </Link>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* Ketua Bamus + Jajaran Aparatur & Perangkat Nagari */}
+          <Reveal variant="up" delay={140} className="mt-16">
+            <div className="rounded-3xl border border-stone-200 bg-[#faf7f0] p-6 sm:p-8 lg:p-10">
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="section-kicker mb-1">
+                    <ShieldCheck size={14} /> Bamus &amp; Perangkat Nagari
+                  </p>
+                  <h3 className="font-serif text-2xl font-bold text-stone-950 sm:text-3xl">
+                    Pimpinan Bamus &amp; Jajaran Aparatur Nagari
+                  </h3>
+                </div>
+                <Link
+                  href="/profil"
+                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800 hover:underline"
+                >
+                  Struktur lengkap <ArrowRight size={14} />
+                </Link>
+              </div>
+
+              <div className="grid items-center gap-8 lg:grid-cols-12">
+                {/* Ketua Bamus Portrait Frame (Name Cleanly Below Photo) */}
+                <div className="lg:col-span-4">
+                  <WaliNagariFrame
+                    compact
+                    name={profile.ketuaBamus}
+                    nagariName={profile.namaNagari}
+                    fotoUrl={profile.fotoKetuaBamus}
+                    title="Ketua Bamus Padang Lua"
+                    badge="Badan Permusyawaratan"
+                    quote="Menyalurkan aspirasi anak nagari, memperkuat musyawarah, serta mengawal tata kelola pemerintahan yang bersih dan transparan."
+                    mandate="Aspirasi & Pengawasan"
+                  />
+                </div>
+
+                {/* Sekretaris Nagari + 4 Kepala Jorong */}
+                <div className="grid gap-3.5 sm:grid-cols-2 lg:col-span-8">
+                  {aparaturList.map((person) => {
+                    const initials = person.name
+                      .split(/\s+/)
+                      .filter((part) => /^[A-Za-z]/.test(part))
+                      .slice(0, 2)
+                      .map((p) => p[0]?.toUpperCase() ?? '')
+                      .join('')
+                    return (
+                      <HoverExpandBox
+                        key={`${person.role}-${person.name}`}
+                        detailBadge={person.role}
+                        detailText={person.note}
+                      >
+                        <div className="flex items-center gap-3.5">
+                          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-950 font-serif text-sm font-black text-amber-300 ring-1 ring-amber-400/35 transition group-hover:bg-emerald-800 group-hover:text-white">
+                            {initials || <Award size={16} />}
+                          </span>
+                          <div className="min-w-0">
+                            <span className="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-900">
+                              {person.badge}
+                            </span>
+                            <p className="mt-1 truncate font-serif text-base font-bold text-stone-950">
+                              {person.name}
+                            </p>
+                            <p className="truncate text-xs font-semibold text-stone-600">
+                              {person.role}
+                            </p>
+                          </div>
+                        </div>
+                      </HoverExpandBox>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Band 4: Layanan Cepat Satu Pintu */}
+      <section className="py-20">
+        <div className="mx-auto max-w-7xl px-5">
+          <Reveal variant="up">
+            <div className="flex flex-wrap items-end justify-between gap-5">
+              <div>
+                <p className="section-kicker">Akses Digital Nagari</p>
+                <h2 className="section-title">
+                  Layanan &amp; Data dalam Satu Pintu.
+                </h2>
+              </div>
+              <p className="max-w-md text-sm text-stone-600">
+                Arahkan kursor pada tiap kotak layanan untuk melihat rincian
+                manfaat, estimasi waktu, dan akses langsung.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {quickServices.map((service, idx) => {
+              const Icon = service.icon
+              return (
+                <Reveal key={service.title} variant="up" delay={idx * 85}>
+                  <HoverOverlayCard
+                    accent={service.accent}
+                    detailBadge={service.detailBadge}
+                    detailTitle={service.title}
+                    detailText={service.detailText}
+                    detailMetrics={service.detailMetrics}
+                    detailHref={service.href}
+                    detailHrefLabel={`Buka ${service.title}`}
+                    className="min-h-[270px]"
+                  >
+                    <span className="inline-flex rounded-xl bg-emerald-800 p-3 text-white shadow-md shadow-emerald-950/15">
+                      <Icon size={22} />
+                    </span>
+                    <h3 className="mt-5 font-serif text-xl font-bold text-stone-950">
+                      {service.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-stone-600">
+                      {service.desc}
+                    </p>
+                  </HoverOverlayCard>
+                </Reveal>
               )
             })}
           </div>
         </div>
       </section>
 
-      {/* Kabar Terbaru & Ringkasan Transparansi */}
-      <section className="bg-emerald-950 py-20 text-white">
+      {/* Band 5: Marawa Population Ring Donut Stats Band */}
+      <PopulationRings
+        totalPenduduk={totals.penduduk}
+        lakiLaki={totals.lakiLaki}
+        perempuan={totals.perempuan}
+        kepalaKeluarga={profile.kepalaKeluarga}
+        jumlahJorong={jorong.length}
+        rlh={totals.rlh}
+        rtlh={totals.rtlh}
+      />
+
+      {/* Band 6: Galeri Dokumentasi Nagari (Interactive Lightbox) */}
+      <GalleryShowcase />
+
+      {/* Band 7: Potensi Unggulan & 4 Jorong */}
+      <section className="py-20">
         <div className="mx-auto max-w-7xl px-5">
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <p className="section-kicker-dark">Informasi Publik Terkini</p>
-              <h2 className="font-serif text-3xl font-bold leading-tight text-white sm:text-5xl">
-                Kabar Nagari &amp; Transparansi
-              </h2>
-            </div>
-            <Link
-              href="/berita"
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-extrabold text-stone-950 transition hover:bg-amber-300"
-            >
-              Semua Berita &amp; APBNagari <ArrowRight size={16} />
-            </Link>
-          </div>
-
-          <div className="mt-10 grid gap-6 lg:grid-cols-3">
-            {latestNews.map((doc) => (
+          <Reveal variant="up">
+            <div className="flex flex-wrap items-end justify-between gap-5">
+              <div>
+                <p className="section-kicker">Potensi Unggulan</p>
+                <h2 className="section-title">
+                  Dari nagari, untuk masa depan.
+                </h2>
+              </div>
               <Link
-                key={doc.id}
-                href="/berita"
-                className="group overflow-hidden rounded-2xl border border-white/15 bg-[#191412] transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-400/80 hover:shadow-2xl"
+                href="/data"
+                className="inline-flex items-center gap-2 rounded-xl border-2 border-stone-950 bg-white px-5 py-2.5 text-sm font-extrabold text-stone-950 transition hover:bg-stone-950 hover:text-amber-300"
               >
-                {doc.gambar?.url ? (
-                  <div className="relative h-48 overflow-hidden">
-                    <Image
-                      src={doc.gambar.url}
-                      alt={doc.gambar.alt || doc.judul}
-                      fill
-                      unoptimized
-                      sizes="(max-width:768px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#191412] via-transparent to-transparent" />
-                  </div>
-                ) : (
-                  <div className="grid h-48 place-items-center bg-gradient-to-br from-emerald-800/35 to-amber-500/15 text-amber-300">
-                    <Newspaper size={42} />
-                  </div>
-                )}
-                <div className="p-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full border border-amber-400/40 bg-amber-400/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
-                      {doc.kategori}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-stone-300">
-                      <CalendarDays size={13} className="text-amber-400" />
-                      {doc.tanggalPublikasi}
-                    </span>
-                  </div>
-                  <h3 className="mt-3 font-serif text-xl font-bold leading-snug text-white transition group-hover:text-amber-300">
-                    {doc.judul}
-                  </h3>
-                  <p className="mt-2.5 line-clamp-3 text-sm leading-6 text-stone-300">
-                    {doc.ringkasan}
-                  </p>
-                </div>
+                Lihat semua data potensi <ArrowRight size={16} />
               </Link>
-            ))}
-          </div>
+            </div>
+          </Reveal>
 
-          {/* 4 Jorong Interactive Quick Strip */}
-          <div className="mt-10 grid gap-4 rounded-2xl border border-white/15 bg-white/[0.04] p-6 sm:grid-cols-2 lg:grid-cols-4">
-            {jorong.map((item) => {
-              const jiwa = item.lakiLaki + item.perempuan
-              const rlhPct = Math.round(
-                (item.rlh / Math.max(1, item.rlh + item.rtlh)) * 100,
-              )
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {potentials.map((item, idx) => {
+              const Icon = item.icon
               return (
-                <div
-                  key={item.id}
-                  tabIndex={0}
-                  className="group rounded-xl border border-white/15 bg-[#0c0a09]/80 p-4 outline-none transition-all duration-300 hover:-translate-y-1 hover:border-amber-400 hover:bg-[#191412] focus-visible:ring-2 focus-visible:ring-amber-400"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-serif text-base font-bold text-white">
-                      {item.nama}
+                <Reveal key={item.title} variant="up" delay={idx * 95}>
+                  <HoverOverlayCard
+                    accent={item.accent}
+                    detailBadge={item.detailBadge}
+                    detailTitle={item.title}
+                    detailText={item.detailText}
+                    detailMetrics={item.detailMetrics}
+                    detailHref={item.detailHref}
+                    detailHrefLabel={item.detailHrefLabel}
+                    className="min-h-[295px]"
+                  >
+                    <span className="inline-block rounded-full border border-amber-500/40 bg-amber-100 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
+                      {item.tag}
                     </span>
-                    <Building2 size={16} className="text-amber-400" />
-                  </div>
-                  <p className="mt-2 text-2xl font-black text-amber-300">
-                    {jiwa.toLocaleString('id-ID')}{' '}
-                    <span className="text-xs font-semibold text-stone-300">
-                      jiwa
-                    </span>
-                  </p>
-                  <p className="mt-1 text-xs text-stone-300">
-                    Kepala Jorong:{' '}
-                    <b className="text-white">{item.kepalaJorong}</b>
-                  </p>
-                  <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-within:grid-rows-[1fr] group-focus-within:opacity-100">
-                    <div className="overflow-hidden">
-                      <div className="mt-3 grid grid-cols-2 gap-1.5 border-t border-white/15 pt-3 text-[11px]">
-                        <span className="rounded-md bg-white/5 px-2 py-1 text-stone-200">
-                          L/P: <b className="text-white">{item.lakiLaki}/{item.perempuan}</b>
-                        </span>
-                        <span className="rounded-md bg-white/5 px-2 py-1 text-stone-200">
-                          RLH: <b className="text-amber-300">{rlhPct}%</b>
-                        </span>
-                        <span className="rounded-md bg-white/5 px-2 py-1 text-stone-200">
-                          RTLH: <b className="text-rose-300">{item.rtlh}</b>
-                        </span>
-                        <span className="rounded-md bg-white/5 px-2 py-1 text-stone-200">
-                          PKH: <b className="text-amber-300">{item.pkh} KK</b>
-                        </span>
-                      </div>
+                    <div className="mt-6 inline-flex rounded-2xl bg-emerald-950 p-3.5 text-amber-300">
+                      <Icon size={28} />
                     </div>
-                  </div>
-                </div>
+                    <h3 className="mt-5 font-serif text-2xl font-bold text-stone-950">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-7 text-stone-700">
+                      {item.desc}
+                    </p>
+                  </HoverOverlayCard>
+                </Reveal>
               )
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* Band 8: Kabar Terbaru & Transparansi APBNagari (Bright White Band Clearly Contrasting with Full-Width Dark Footer) */}
+      <section className="border-t border-stone-200/80 bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5">
+          <Reveal variant="up">
+            <div className="flex flex-wrap items-end justify-between gap-5">
+              <div>
+                <p className="section-kicker">Informasi Publik Terkini</p>
+                <h2 className="section-title">
+                  Kabar Nagari &amp; Transparansi
+                </h2>
+              </div>
+              <Link
+                href="/berita"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:bg-emerald-700"
+              >
+                Semua Berita &amp; APBNagari <ArrowRight size={16} />
+              </Link>
+            </div>
+          </Reveal>
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-12">
+            {/* 3 Bright Editorial News Cards */}
+            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
+              {latestNews.map((doc, idx) => (
+                <Reveal key={doc.id} variant="up" delay={idx * 90}>
+                  <Link
+                    href="/berita"
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 border-t-4 border-t-emerald-800 bg-[#faf7f0] shadow-md shadow-stone-950/5 transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-800 hover:bg-white hover:shadow-2xl"
+                  >
+                    {doc.gambar?.url ? (
+                      <div className="relative h-44 overflow-hidden">
+                        <Image
+                          src={doc.gambar.url}
+                          alt={doc.gambar.alt || doc.judul}
+                          fill
+                          unoptimized
+                          sizes="(max-width:768px) 100vw, 25vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <span className="absolute left-3 top-3 rounded-full bg-emerald-950/90 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                          {doc.kategori}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="relative grid h-44 place-items-center bg-gradient-to-br from-emerald-950 via-[#2a1216] to-emerald-800 text-amber-300">
+                        <Newspaper size={36} />
+                        <span className="absolute left-3 top-3 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-stone-950">
+                          {doc.kategori}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex flex-1 flex-col justify-between p-5">
+                      <div>
+                        <p className="inline-flex items-center gap-1.5 text-[11px] font-bold text-stone-500">
+                          <CalendarDays
+                            size={12}
+                            className="text-emerald-800"
+                          />
+                          {doc.tanggalPublikasi}
+                        </p>
+                        <h3 className="mt-2 font-serif text-lg font-bold leading-snug text-stone-950 transition group-hover:text-emerald-800">
+                          {doc.judul}
+                        </h3>
+                        <p className="mt-2 line-clamp-3 text-xs leading-6 text-stone-600">
+                          {doc.ringkasan}
+                        </p>
+                      </div>
+                      <span className="mt-4 inline-flex items-center gap-1 text-xs font-extrabold text-emerald-800">
+                        Baca selengkapnya{' '}
+                        <ArrowRight
+                          size={13}
+                          className="transition-transform group-hover:translate-x-1"
+                        />
+                      </span>
+                    </div>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+
+            {/* Marawa Crimson APBNagari Spotlight Card */}
+            <Reveal variant="left" delay={180} className="lg:col-span-4">
+              <aside className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-emerald-800/40 bg-gradient-to-br from-[#9f1223] via-[#5e0d18] to-[#1a090b] p-7 text-white shadow-xl">
+                <div className="marawa-rule absolute inset-x-0 top-0 h-1.5" />
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex rounded-xl border border-amber-300/40 bg-black/25 p-2.5 text-amber-300">
+                      <BarChart3 size={20} />
+                    </span>
+                    <span className="rounded-full bg-amber-400 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-stone-950">
+                      APBNagari {apbNagari.tahun}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 font-serif text-3xl font-bold text-white">
+                    {apbNagari.totalBelanjaLabel}
+                  </h3>
+                  <p className="mt-2 text-xs leading-6 text-stone-100/90">
+                    {apbNagari.deskripsi}
+                  </p>
+
+                  <div className="mt-6 space-y-3.5">
+                    {apbNagari.alokasi.map((item) => (
+                      <div key={item.id}>
+                        <div className="mb-1.5 flex justify-between text-xs font-bold">
+                          <span className="text-stone-100">{item.bidang}</span>
+                          <span className="text-amber-300">
+                            {item.persentase}%
+                          </span>
+                        </div>
+                        <div className="h-2 rounded-full bg-black/35">
+                          <div
+                            className="h-2 rounded-full bg-gradient-to-r from-amber-400 to-amber-200"
+                            style={{
+                              width: `${Math.min(100, Math.max(0, item.persentase))}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <Link
+                  href="/berita"
+                  className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-3 text-xs font-extrabold text-stone-950 shadow-lg transition hover:bg-amber-300"
+                >
+                  Lihat Rincian Transparansi <ArrowRight size={15} />
+                </Link>
+              </aside>
+            </Reveal>
           </div>
         </div>
       </section>

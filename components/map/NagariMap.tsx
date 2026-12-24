@@ -1,16 +1,17 @@
 'use client'
 
 import 'leaflet/dist/leaflet.css'
-import { useMemo, useState } from 'react'
+import L from 'leaflet'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  CircleMarker,
-  ImageOverlay,
-  MapContainer,
-  Polygon,
-  Popup,
-  Tooltip,
-} from 'react-leaflet'
-import { FileDown, Filter, Home, Layers3, MapPin, Search, X } from 'lucide-react'
+  FileDown,
+  Filter,
+  Home,
+  Layers3,
+  MapPin,
+  Search,
+  X,
+} from 'lucide-react'
 
 type Status = 'Layak' | 'Perlu Renovasi' | 'Tidak Layak'
 type House = {
@@ -113,7 +114,7 @@ const outer: [number, number][] = [
   [-0.3375, 100.379],
 ]
 
-const officialBounds: [[number, number], [number, number]] = [
+const officialBounds: L.LatLngBoundsExpression = [
   [-0.3935, 100.333],
   [-0.3374, 100.3918],
 ]
@@ -124,6 +125,9 @@ const layerLabels = {
   jorong: 'Zona 4 Jorong',
   houses: 'Titik Rumah',
 } as const
+
+const statusColor = (s: Status) =>
+  s === 'Layak' ? '#059669' : s === 'Tidak Layak' ? '#dc2626' : '#eab308'
 
 export default function NagariMap() {
   const [jorong, setJorong] = useState('Semua Jorong')
@@ -137,6 +141,13 @@ export default function NagariMap() {
   })
   const [selected, setSelected] = useState<House | null>(null)
 
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const mapRef = useRef<L.Map | null>(null)
+  const officialLayerRef = useRef<L.ImageOverlay | null>(null)
+  const nagariLayerRef = useRef<L.Polygon | null>(null)
+  const jorongGroupRef = useRef<L.LayerGroup | null>(null)
+  const housesGroupRef = useRef<L.LayerGroup | null>(null)
+
   const filtered = useMemo(
     () =>
       houses.filter(
@@ -148,8 +159,105 @@ export default function NagariMap() {
     [jorong, status, query],
   )
 
-  const color = (s: Status) =>
-    s === 'Layak' ? '#059669' : s === 'Tidak Layak' ? '#dc2626' : '#eab308'
+  // Mount & cleanly dispose Leaflet instance (immune to React 19 StrictMode & Next.js <Activity>)
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    const map = L.map(container, {
+      scrollWheelZoom: true,
+      attributionControl: false,
+    })
+    map.fitBounds(officialBounds, { padding: [18, 18] })
+
+    const official = L.imageOverlay(
+      '/images/peta-resmi-padang-lua.webp',
+      officialBounds,
+      { opacity: 0.96, zIndex: 150 },
+    )
+
+    const nagari = L.polygon(outer, {
+      color: '#b51f2e',
+      weight: 4,
+      dashArray: '8 6',
+      fillOpacity: 0.02,
+    }).bindTooltip('Batas Nagari berdasarkan peta administrasi 2024', {
+      sticky: true,
+    })
+
+    const jorongGroup = L.layerGroup()
+    jorongs.forEach((j) => {
+      const count = houses.filter((h) => h.jorong === j.name).length
+      L.polygon(j.polygon, {
+        color: j.color,
+        weight: 2,
+        fillColor: j.color,
+        fillOpacity: 0.16,
+      })
+        .bindTooltip(`<b>${j.name}</b><br/>Klik untuk melihat wilayah`, {
+          sticky: true,
+        })
+        .bindPopup(
+          `<b>${j.name}</b><br/>Penduduk: ${j.population} jiwa<br/>Data rumah: ${count}`,
+        )
+        .addTo(jorongGroup)
+    })
+
+    const housesGroup = L.layerGroup()
+
+    mapRef.current = map
+    officialLayerRef.current = official
+    nagariLayerRef.current = nagari
+    jorongGroupRef.current = jorongGroup
+    housesGroupRef.current = housesGroup
+
+    return () => {
+      map.remove()
+      mapRef.current = null
+      officialLayerRef.current = null
+      nagariLayerRef.current = null
+      jorongGroupRef.current = null
+      housesGroupRef.current = null
+    }
+  }, [])
+
+  // Sync static overlay/boundary/jorong layer toggles safely
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+
+    const toggle = (layer: L.Layer | null, show: boolean) => {
+      if (!layer) return
+      const present = map.hasLayer(layer)
+      if (show && !present) layer.addTo(map)
+      if (!show && present) map.removeLayer(layer)
+    }
+
+    toggle(officialLayerRef.current, layers.official)
+    toggle(nagariLayerRef.current, layers.nagari)
+    toggle(jorongGroupRef.current, layers.jorong)
+    toggle(housesGroupRef.current, layers.houses)
+  }, [layers])
+
+  // Sync filtered house circle markers
+  useEffect(() => {
+    const group = housesGroupRef.current
+    if (!group) return
+
+    group.clearLayers()
+    filtered.forEach((h) => {
+      L.circleMarker([h.lat, h.lng], {
+        radius: 8,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: statusColor(h.status),
+        fillOpacity: 1,
+      })
+        .bindTooltip(`${h.name}<br/><b>${h.status}</b>`)
+        .on('click', () => setSelected(h))
+        .addTo(group)
+    })
+  }, [filtered])
 
   return (
     <div className="space-y-7">
@@ -222,13 +330,16 @@ export default function NagariMap() {
             </p>
             <div className="mt-3 space-y-2 font-semibold text-stone-200">
               <p className="flex items-center gap-2">
-                <span className="size-2.5 rounded-full bg-green-500" /> Layak Huni
+                <span className="size-2.5 rounded-full bg-green-500" /> Layak
+                Huni
               </p>
               <p className="flex items-center gap-2">
-                <span className="size-2.5 rounded-full bg-yellow-400" /> Perlu Renovasi
+                <span className="size-2.5 rounded-full bg-yellow-400" /> Perlu
+                Renovasi
               </p>
               <p className="flex items-center gap-2">
-                <span className="size-2.5 rounded-full bg-red-600" /> Tidak Layak Huni
+                <span className="size-2.5 rounded-full bg-red-600" /> Tidak
+                Layak Huni
               </p>
             </div>
           </div>
@@ -244,112 +355,34 @@ export default function NagariMap() {
         </aside>
 
         <div className="relative isolate z-0 h-[680px]">
-          <MapContainer
-            bounds={officialBounds}
-            boundsOptions={{ padding: [18, 18] }}
-            className="h-full w-full bg-stone-200"
-            scrollWheelZoom
-            attributionControl={false}
-          >
-            {layers.official && (
-              <ImageOverlay
-                url="/images/peta-resmi-padang-lua.webp"
-                bounds={officialBounds}
-                opacity={0.96}
-                zIndex={150}
-              />
-            )}
-            {layers.nagari && (
-              <Polygon
-                positions={outer}
-                pathOptions={{
-                  color: '#b51f2e',
-                  weight: 4,
-                  dashArray: '8 6',
-                  fillOpacity: 0.02,
-                }}
-              >
-                <Tooltip sticky>
-                  Batas Nagari berdasarkan peta administrasi 2024
-                </Tooltip>
-              </Polygon>
-            )}
-            {layers.jorong &&
-              jorongs.map((j) => (
-                <Polygon
-                  key={j.name}
-                  positions={j.polygon}
-                  pathOptions={{
-                    color: j.color,
-                    weight: 2,
-                    fillColor: j.color,
-                    fillOpacity: 0.16,
-                  }}
-                >
-                  <Tooltip sticky>
-                    <b>{j.name}</b>
-                    <br />
-                    Klik untuk melihat wilayah
-                  </Tooltip>
-                  <Popup>
-                    <b>{j.name}</b>
-                    <br />
-                    Penduduk: {j.population} jiwa
-                    <br />
-                    Data rumah:{' '}
-                    {houses.filter((h) => h.jorong === j.name).length}
-                  </Popup>
-                </Polygon>
-              ))}
-            {layers.houses &&
-              filtered.map((h) => (
-                <CircleMarker
-                  key={h.id}
-                  center={[h.lat, h.lng]}
-                  radius={8}
-                  pathOptions={{
-                    color: '#fff',
-                    weight: 2,
-                    fillColor: color(h.status),
-                    fillOpacity: 1,
-                  }}
-                  eventHandlers={{ click: () => setSelected(h) }}
-                >
-                  <Tooltip>
-                    {h.name}
-                    <br />
-                    <b>{h.status}</b>
-                  </Tooltip>
-                </CircleMarker>
-              ))}
-          </MapContainer>
+          <div ref={containerRef} className="h-full w-full bg-stone-200" />
 
           {selected && (
-            <article className="absolute bottom-5 right-5 z-[800] w-[min(360px,calc(100%-40px))] rounded-2xl bg-white p-5 shadow-2xl">
+            <article className="absolute bottom-5 right-5 z-[800] w-[min(360px,calc(100%-40px))] rounded-2xl border border-stone-200 bg-white p-5 shadow-2xl">
               <button
                 type="button"
                 aria-label="Tutup detail rumah"
                 onClick={() => setSelected(null)}
-                className="absolute right-4 top-4 rounded-full bg-slate-100 p-1.5"
+                className="absolute right-4 top-4 rounded-full bg-stone-100 p-1.5 text-stone-700 hover:bg-stone-200"
               >
                 <X size={16} />
               </button>
               <div className="mb-4 grid h-28 place-items-center rounded-xl bg-gradient-to-br from-emerald-100 to-amber-50 text-emerald-700">
                 <Home size={38} />
               </div>
-              <p className="text-xs font-black uppercase tracking-wider text-amber-600">
+              <p className="text-xs font-black uppercase tracking-wider text-amber-700">
                 {selected.jorong}
               </p>
-              <h3 className="mt-1 font-serif text-xl font-bold">
+              <h3 className="mt-1 font-serif text-xl font-bold text-stone-950">
                 {selected.name}
               </h3>
-              <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+              <p className="mt-1 flex items-center gap-1 text-xs text-stone-600">
                 <MapPin size={13} /> Korong {selected.id}, {selected.jorong}
               </p>
               <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
                 {['Atap', 'Dinding', 'Lantai', 'Sanitasi', 'Air Bersih'].map(
                   (x, i) => (
-                    <span key={x} className="rounded-lg bg-slate-50 p-2">
+                    <span key={x} className="rounded-lg bg-stone-100 p-2">
                       <b>{x}</b>
                       <br />
                       {selected.status === 'Tidak Layak' && i < 2
@@ -359,13 +392,13 @@ export default function NagariMap() {
                   ),
                 )}
               </div>
-              <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-4">
-                <span className="text-xs text-slate-500">
+              <div className="mt-4 flex items-center justify-between border-t border-stone-200 pt-4">
+                <span className="text-xs text-stone-600">
                   Bansos: <b>{selected.aid ? 'Aktif' : 'Tidak'}</b>
                 </span>
                 <b
                   className="rounded-full px-3 py-1 text-xs text-white"
-                  style={{ backgroundColor: color(selected.status) }}
+                  style={{ backgroundColor: statusColor(selected.status) }}
                 >
                   {selected.status}
                 </b>
@@ -375,25 +408,25 @@ export default function NagariMap() {
         </div>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 p-5">
+      <section className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 p-5">
           <div>
             <p className="text-xs font-black uppercase tracking-[.16em] text-emerald-800">
               Data Kelayakan Hunian
             </p>
-            <h2 className="mt-1 font-serif text-2xl font-bold text-emerald-950">
+            <h2 className="mt-1 font-serif text-2xl font-bold text-stone-950">
               Daftar Rumah Warga
             </h2>
           </div>
           <label className="relative block w-full sm:w-72">
             <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400"
               size={16}
             />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-red-600"
+              className="w-full rounded-xl border border-stone-300 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-emerald-800"
               placeholder="Cari kepala keluarga…"
             />
           </label>
@@ -411,7 +444,7 @@ export default function NagariMap() {
                 <th className="px-5 py-4">Bansos</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-stone-100">
               {filtered.map((house, index) => (
                 <tr
                   key={house.id}
@@ -425,24 +458,24 @@ export default function NagariMap() {
                     selected?.id === house.id ? 'bg-amber-100/70' : ''
                   }`}
                 >
-                  <td className="px-5 py-4 font-semibold text-slate-400">
+                  <td className="px-5 py-4 font-semibold text-stone-400">
                     {String(index + 1).padStart(2, '0')}
                   </td>
-                  <td className="px-5 py-4 font-bold text-slate-900">
+                  <td className="px-5 py-4 font-bold text-stone-950">
                     {house.name}
                   </td>
                   <td className="px-5 py-4">
-                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">
+                    <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold">
                       {house.jorong}
                     </span>
                   </td>
-                  <td className="px-5 py-4 text-slate-500">
+                  <td className="px-5 py-4 text-stone-600">
                     Korong {house.id}, {house.jorong}
                   </td>
                   <td className="px-5 py-4">
                     <span
                       className="rounded-full px-3 py-1 text-xs font-bold text-white"
-                      style={{ backgroundColor: color(house.status) }}
+                      style={{ backgroundColor: statusColor(house.status) }}
                     >
                       {house.status}
                     </span>
@@ -455,7 +488,7 @@ export default function NagariMap() {
             </tbody>
           </table>
           {!filtered.length && (
-            <div className="p-10 text-center text-sm text-slate-500">
+            <div className="p-10 text-center text-sm text-stone-500">
               Tidak ada data rumah yang sesuai dengan filter.
             </div>
           )}
@@ -467,8 +500,10 @@ export default function NagariMap() {
               <p className="text-xs font-black uppercase tracking-wider text-emerald-800">
                 Rumah terpilih
               </p>
-              <h3 className="mt-1 text-lg font-bold">{selected.name}</h3>
-              <p className="mt-1 text-sm text-slate-600">
+              <h3 className="mt-1 text-lg font-bold text-stone-950">
+                {selected.name}
+              </h3>
+              <p className="mt-1 text-sm text-stone-700">
                 Berlokasi di <b>{selected.jorong}</b>, Korong {selected.id}.
                 Status akhir: <b>{selected.status}</b>.
               </p>
@@ -476,7 +511,7 @@ export default function NagariMap() {
             <button
               type="button"
               onClick={() => setSelected(null)}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold"
+              className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-stone-900"
             >
               Tutup detail
             </button>

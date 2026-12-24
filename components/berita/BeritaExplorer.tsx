@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import {
   BarChart3,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react'
 import type { ApbNagariData, PublicContentDoc } from '@/lib/cms-types'
 import { HoverExpandBox } from '@/components/ui/HoverInfoCard'
+import { Reveal } from '@/components/ui/Reveal'
 
 const budgetDetails: Record<string, string> = {
   'Pembangunan Nagari':
@@ -34,6 +36,15 @@ export function BeritaExplorer({
   const [category, setCategory] = useState<string>('Semua')
   const [query, setQuery] = useState('')
   const [activeDoc, setActiveDoc] = useState<PublicContentDoc | null>(null)
+
+  useEffect(() => {
+    if (!activeDoc) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveDoc(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [activeDoc])
 
   const categories = useMemo(() => {
     const unique = Array.from(new Set(docs.map((d) => d.kategori)))
@@ -93,71 +104,76 @@ export function BeritaExplorer({
         {/* Articles Grid */}
         <div className="grid gap-5 sm:grid-cols-2">
           {filtered.length ? (
-            filtered.map((doc) => (
-              <article
-                key={doc.id}
-                onClick={() => setActiveDoc(doc)}
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    setActiveDoc(doc)
-                  }
-                }}
-                className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-stone-200 border-t-4 border-t-emerald-800 bg-white shadow-md shadow-stone-950/5 outline-none transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-800 hover:shadow-2xl focus-visible:ring-2 focus-visible:ring-amber-500"
-              >
-                {doc.gambar?.url ? (
-                  <div className="relative h-48 overflow-hidden">
-                    <Image
-                      src={doc.gambar.url}
-                      alt={doc.gambar.alt || doc.judul}
-                      fill
-                      unoptimized
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      sizes="(max-width:768px) 100vw, 33vw"
-                    />
-                    <span className="absolute left-3.5 top-3.5 rounded-full bg-emerald-950/90 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-300 backdrop-blur-sm">
-                      {doc.kategori}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="relative grid h-48 place-items-center bg-gradient-to-br from-emerald-950 via-[#2a1517] to-emerald-800 text-amber-300">
-                    <Newspaper size={42} />
-                    <span className="absolute left-3.5 top-3.5 rounded-full bg-amber-400 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-stone-950">
-                      {doc.kategori}
-                    </span>
-                  </div>
-                )}
+            filtered.map((doc, idx) => (
+              <Reveal key={doc.id} variant="up" delay={idx * 80} immediate>
+                <article
+                  onClick={() => setActiveDoc(doc)}
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      setActiveDoc(doc)
+                    }
+                  }}
+                  className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-stone-200 border-t-4 border-t-emerald-800 bg-white shadow-md shadow-stone-950/5 outline-none transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-800 hover:shadow-2xl focus-visible:ring-2 focus-visible:ring-amber-500"
+                >
+                  {doc.gambar?.url ? (
+                    <div className="relative h-48 overflow-hidden">
+                      <Image
+                        src={doc.gambar.url}
+                        alt={doc.gambar.alt || doc.judul}
+                        fill
+                        unoptimized
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        sizes="(max-width:768px) 100vw, 33vw"
+                      />
+                      <span className="absolute left-3.5 top-3.5 rounded-full bg-emerald-950/90 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-300 backdrop-blur-sm">
+                        {doc.kategori}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="relative grid h-48 place-items-center bg-gradient-to-br from-emerald-950 via-[#2a1517] to-emerald-800 text-amber-300">
+                      <Newspaper size={42} />
+                      <span className="absolute left-3.5 top-3.5 rounded-full bg-amber-400 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-stone-950">
+                        {doc.kategori}
+                      </span>
+                    </div>
+                  )}
 
-                <div className="flex flex-1 flex-col justify-between p-5">
-                  <div>
-                    <p className="flex items-center gap-1.5 text-xs font-bold text-stone-500">
-                      <CalendarDays size={13} className="text-emerald-800" />
-                      {doc.tanggalPublikasi
-                        ? new Date(doc.tanggalPublikasi).toLocaleDateString(
-                            'id-ID',
-                            { day: 'numeric', month: 'long', year: 'numeric' },
-                          )
-                        : 'Terbaru'}
-                    </p>
-                    <h3 className="mt-2 font-serif text-xl font-bold leading-snug text-stone-950 transition group-hover:text-emerald-800">
-                      {doc.judul}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-6 text-stone-700">
-                      {doc.ringkasan}
-                    </p>
-                  </div>
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <p className="flex items-center gap-1.5 text-xs font-bold text-stone-500">
+                        <CalendarDays size={13} className="text-emerald-800" />
+                        {doc.tanggalPublikasi
+                          ? new Date(doc.tanggalPublikasi).toLocaleDateString(
+                              'id-ID',
+                              {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                              },
+                            )
+                          : 'Terbaru'}
+                      </p>
+                      <h3 className="mt-2 font-serif text-xl font-bold leading-snug text-stone-950 transition group-hover:text-emerald-800">
+                        {doc.judul}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-6 text-stone-700">
+                        {doc.ringkasan}
+                      </p>
+                    </div>
 
-                  {/* Subtle hover-revealed reading cue */}
-                  <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-xs font-extrabold text-emerald-800">
-                    <span>Klik untuk baca fokus</span>
-                    <Sparkles
-                      size={14}
-                      className="text-amber-600 transition-transform duration-300 group-hover:rotate-12"
-                    />
+                    {/* Subtle hover-revealed reading cue */}
+                    <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-xs font-extrabold text-emerald-800">
+                      <span>Klik untuk baca fokus</span>
+                      <Sparkles
+                        size={14}
+                        className="text-amber-600 transition-transform duration-300 group-hover:rotate-12"
+                      />
+                    </div>
                   </div>
-                </div>
-              </article>
+                </article>
+              </Reveal>
             ))
           ) : (
             <div className="col-span-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-10 text-center text-sm font-semibold text-stone-600">
@@ -169,7 +185,8 @@ export function BeritaExplorer({
       </div>
 
       {/* High-Contrast Interactive APBNagari Sidebar */}
-      <aside className="relative overflow-hidden rounded-3xl border border-stone-800 bg-emerald-950 p-7 text-white shadow-2xl">
+      <Reveal variant="left" delay={140} immediate>
+        <aside className="relative overflow-hidden rounded-3xl border border-stone-800 bg-emerald-950 p-7 text-white shadow-2xl">
         <div className="marawa-rule absolute inset-x-0 top-0 h-1.5" />
         <div className="flex items-center justify-between">
           <span className="inline-flex rounded-xl border border-amber-400/40 bg-amber-400/15 p-2.5 text-amber-300">
@@ -223,69 +240,73 @@ export function BeritaExplorer({
           ))}
         </div>
       </aside>
+      </Reveal>
 
       {/* Focused Reading Modal */}
-      {activeDoc ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeDoc.judul}
-          onClick={() => setActiveDoc(null)}
-          className="fixed inset-0 z-[1200] grid place-items-center bg-black/75 p-4 backdrop-blur-sm"
-        >
-          <article
-            onClick={(e) => e.stopPropagation()}
-            className="animate-fade-slide-up relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-stone-200 bg-white shadow-2xl"
-          >
-            <div className="marawa-rule h-1.5" />
-            <button
-              type="button"
+      {activeDoc && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={activeDoc.judul}
               onClick={() => setActiveDoc(null)}
-              aria-label="Tutup jendela baca"
-              className="absolute right-4 top-5 z-10 grid size-9 place-items-center rounded-full bg-emerald-950 text-white shadow-lg transition hover:bg-emerald-800"
+              className="fixed inset-0 z-[1350] grid place-items-center bg-black/75 p-4 backdrop-blur-sm"
             >
-              <X size={18} />
-            </button>
-            {activeDoc.gambar?.url ? (
-              <div className="relative h-64 w-full">
-                <Image
-                  src={activeDoc.gambar.url}
-                  alt={activeDoc.gambar.alt || activeDoc.judul}
-                  fill
-                  unoptimized
-                  className="object-cover"
-                />
-              </div>
-            ) : null}
-            <div className="p-7 sm:p-9">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded-full bg-emerald-800 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white">
-                  {activeDoc.kategori}
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600">
-                  <CalendarDays size={14} className="text-emerald-800" />
-                  {activeDoc.tanggalPublikasi}
-                </span>
-              </div>
-              <h2 className="mt-4 font-serif text-3xl font-bold leading-tight text-stone-950">
-                {activeDoc.judul}
-              </h2>
-              <p className="mt-5 text-base leading-8 text-stone-700">
-                {activeDoc.ringkasan}
-              </p>
-              <div className="mt-7 flex justify-end border-t border-stone-200 pt-5">
+              <article
+                onClick={(e) => e.stopPropagation()}
+                className="animate-fade-slide-up relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-stone-200 bg-white shadow-2xl"
+              >
+                <div className="marawa-rule h-1.5" />
                 <button
                   type="button"
                   onClick={() => setActiveDoc(null)}
-                  className="rounded-xl bg-emerald-950 px-5 py-2.5 text-xs font-extrabold text-amber-300 transition hover:bg-emerald-800 hover:text-white"
+                  aria-label="Tutup jendela baca"
+                  className="absolute right-4 top-5 z-10 grid size-9 place-items-center rounded-full bg-emerald-950 text-white shadow-lg transition hover:bg-emerald-800"
                 >
-                  Tutup Ringkasan
+                  <X size={18} />
                 </button>
-              </div>
-            </div>
-          </article>
-        </div>
-      ) : null}
+                {activeDoc.gambar?.url ? (
+                  <div className="relative h-64 w-full">
+                    <Image
+                      src={activeDoc.gambar.url}
+                      alt={activeDoc.gambar.alt || activeDoc.judul}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
+                  </div>
+                ) : null}
+                <div className="p-7 sm:p-9">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="rounded-full bg-emerald-800 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white">
+                      {activeDoc.kategori}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600">
+                      <CalendarDays size={14} className="text-emerald-800" />
+                      {activeDoc.tanggalPublikasi}
+                    </span>
+                  </div>
+                  <h2 className="mt-4 font-serif text-3xl font-bold leading-tight text-stone-950">
+                    {activeDoc.judul}
+                  </h2>
+                  <p className="mt-5 text-base leading-8 text-stone-700">
+                    {activeDoc.ringkasan}
+                  </p>
+                  <div className="mt-7 flex justify-end border-t border-stone-200 pt-5">
+                    <button
+                      type="button"
+                      onClick={() => setActiveDoc(null)}
+                      className="rounded-xl bg-emerald-950 px-5 py-2.5 text-xs font-extrabold text-amber-300 transition hover:bg-emerald-800 hover:text-white"
+                    >
+                      Tutup Ringkasan
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   )
 }

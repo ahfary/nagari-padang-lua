@@ -83,6 +83,7 @@ export function HeroCarousel({ slides }: { slides: CarouselSlide[] }) {
               alt={slide.imageAlt}
               fill
               priority={index === 0}
+              loading="eager"
               unoptimized
               sizes="100vw"
               className="object-cover object-center"

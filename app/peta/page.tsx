@@ -1,6 +1,13 @@
-import { CheckCircle2, Home, Layers3, MapPinned, ShieldAlert } from 'lucide-react'
+import {
+  CheckCircle2,
+  Home,
+  Layers3,
+  MapPinned,
+  ShieldAlert,
+} from 'lucide-react'
 import { MapLoader } from '@/components/map/MapLoader'
 import { HoverOverlayCard } from '@/components/ui/HoverInfoCard'
+import { Reveal } from '@/components/ui/Reveal'
 
 const mapLegendCards = [
   {
@@ -59,81 +66,92 @@ const mapLegendCards = [
 
 export default function MapPage() {
   return (
-    <main>
+    <main className="animate-page-enter">
       <section className="page-hero page-hero-pattern">
         <div className="mx-auto max-w-7xl px-5">
-          <p className="section-kicker-dark">
-            <MapPinned size={14} /> WebGIS Interaktif · Peta Resmi 2024
-          </p>
-          <h1 className="font-serif text-4xl font-bold tracking-tight text-white sm:text-6xl">
-            Peta &amp; Data Rumah Padang Lua
-          </h1>
-          <p className="mt-4 max-w-3xl text-base leading-7 text-stone-200">
-            Batas wilayah mengacu pada Peta Batas Administrasi Nagari Padang Lua
-            hasil kerja sama Pemerintah Nagari dan LPPM Universitas Andalas.
-            Gunakan filter jorong, status hunian, dan kontrol layer untuk
-            eksplorasi interaktif.
-          </p>
+          <Reveal variant="up" immediate>
+            <p className="section-kicker-dark">
+              <MapPinned size={14} /> WebGIS Interaktif · Peta Resmi 2024
+            </p>
+            <h1 className="font-serif text-4xl font-bold tracking-tight text-white sm:text-6xl">
+              Peta &amp; Data Rumah Padang Lua
+            </h1>
+            <p className="mt-4 max-w-3xl text-base leading-7 text-stone-200">
+              Batas wilayah mengacu pada Peta Batas Administrasi Nagari Padang
+              Lua hasil kerja sama Pemerintah Nagari dan LPPM Universitas
+              Andalas. Gunakan filter jorong, status hunian, dan kontrol layer
+              untuk eksplorasi interaktif.
+            </p>
+          </Reveal>
         </div>
       </section>
 
       <section className="page-shell space-y-10">
         {/* 4 Interactive Legend & Methodology Cards */}
         <div>
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="section-kicker">Panduan Indikator WebGIS</p>
-              <h2 className="font-serif text-2xl font-bold text-stone-950 sm:text-3xl">
-                Memahami Kategori Kelayakan Hunian
-              </h2>
+          <Reveal variant="up">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="section-kicker">Panduan Indikator WebGIS</p>
+                <h2 className="font-serif text-2xl font-bold text-stone-950 sm:text-3xl">
+                  Memahami Kategori Kelayakan Hunian
+                </h2>
+              </div>
+              <p className="text-xs font-bold text-stone-600">
+                Arahkan kursor pada kotak untuk penjelasan kriteria
+              </p>
             </div>
-            <p className="text-xs font-bold text-stone-600">
-              Arahkan kursor pada kotak untuk penjelasan kriteria
-            </p>
-          </div>
+          </Reveal>
+
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {mapLegendCards.map((item) => {
+            {mapLegendCards.map((item, idx) => {
               const Icon = item.icon
               return (
-                <HoverOverlayCard
-                  key={item.title}
-                  accent={item.accent}
-                  detailBadge={item.badge}
-                  detailTitle={item.title}
-                  detailText={item.detail}
-                  detailMetrics={item.metrics}
-                  className="min-h-[255px]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300">
-                      <Icon size={18} />
-                    </span>
-                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-amber-900">
-                      {item.badge}
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-serif text-lg font-bold text-stone-950">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-5 text-stone-600">
-                    {item.summary}
-                  </p>
-                </HoverOverlayCard>
+                <Reveal key={item.title} variant="up" delay={idx * 85}>
+                  <HoverOverlayCard
+                    accent={item.accent}
+                    detailBadge={item.badge}
+                    detailTitle={item.title}
+                    detailText={item.detail}
+                    detailMetrics={item.metrics}
+                    className="min-h-[255px]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300">
+                        <Icon size={18} />
+                      </span>
+                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-amber-900">
+                        {item.badge}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 font-serif text-lg font-bold text-stone-950">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-5 text-stone-600">
+                      {item.summary}
+                    </p>
+                  </HoverOverlayCard>
+                </Reveal>
               )
             })}
           </div>
         </div>
 
-        <MapLoader />
+        <Reveal variant="scale">
+          <MapLoader />
+        </Reveal>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 text-xs leading-6 text-stone-700 shadow-sm">
-          <b className="text-stone-950">Catatan Sumber &amp; Verifikasi:</b>{' '}
-          Sumber batas mengacu pada Peta Batas Administrasi Nagari Padang Lua,
-          kode wilayah <span className="font-mono font-bold">13.06.06.2001</span>
-          , skala 1:5.500, tahun 2024. Zona jorong, titik, nama, dan indikator
-          rumah pada prototipe masih berupa data simulasi dan memerlukan
-          verifikasi lapangan sebelum penggunaan operasional penuh.
-        </div>
+        <Reveal variant="fade">
+          <div className="rounded-2xl border border-stone-200 bg-white p-5 text-xs leading-6 text-stone-700 shadow-sm">
+            <b className="text-stone-950">Catatan Sumber &amp; Verifikasi:</b>{' '}
+            Sumber batas mengacu pada Peta Batas Administrasi Nagari Padang Lua,
+            kode wilayah{' '}
+            <span className="font-mono font-bold">13.06.06.2001</span>, skala
+            1:5.500, tahun 2024. Zona jorong, titik, nama, dan indikator rumah
+            pada prototipe masih berupa data simulasi dan memerlukan verifikasi
+            lapangan sebelum penggunaan operasional penuh.
+          </div>
+        </Reveal>
       </section>
     </main>
   )

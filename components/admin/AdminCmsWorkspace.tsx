@@ -10,6 +10,7 @@ import {
   Landmark,
   LogOut,
   MapPinned,
+  MessageSquareText,
   Newspaper,
   ShieldCheck,
   Users,
@@ -19,16 +20,25 @@ import { logoutAdminAction } from '@/app/admin/actions'
 import type { AdminSession } from '@/lib/auth'
 import { computeJorongTotals, type AdminDashboardData } from '@/lib/cms-types'
 import { ApplicationsPanel } from './ApplicationsPanel'
+import { ReportsPanel } from './ReportsPanel'
 import { BeritaPanel } from './BeritaPanel'
 import { ProfilePanel } from './ProfilePanel'
 import { JorongPanel } from './JorongPanel'
 import { BudgetSdgsPanel } from './BudgetSdgsPanel'
 import { AdminUsersPanel } from './AdminUsersPanel'
 
-type TabId = 'layanan' | 'berita' | 'profil' | 'jorong' | 'anggaran' | 'akun'
+type TabId =
+  | 'layanan'
+  | 'aspirasi'
+  | 'berita'
+  | 'profil'
+  | 'jorong'
+  | 'anggaran'
+  | 'akun'
 
 const navTabs: { id: TabId; label: string; icon: typeof FileText }[] = [
   { id: 'layanan', label: 'Layanan Surat', icon: FileText },
+  { id: 'aspirasi', label: 'Aspirasi Warga', icon: MessageSquareText },
   { id: 'berita', label: 'Berita & Konten', icon: Newspaper },
   { id: 'profil', label: 'Profil Nagari', icon: Landmark },
   { id: 'jorong', label: 'Data Jorong', icon: Building2 },
@@ -77,7 +87,7 @@ export function AdminCmsWorkspace({
   ]
 
   return (
-    <main className="bg-[#f6f3ec]">
+    <main className="animate-page-enter bg-[#f6f3ec]">
       <section className="page-hero-pattern bg-emerald-950 py-14 text-white">
         <div className="mx-auto max-w-7xl px-5">
           <div className="flex flex-wrap items-start justify-between gap-6">
@@ -184,6 +194,9 @@ export function AdminCmsWorkspace({
 
         {activeTab === 'layanan' ? (
           <ApplicationsPanel applications={data.applications} />
+        ) : null}
+        {activeTab === 'aspirasi' ? (
+          <ReportsPanel reports={data.reports} />
         ) : null}
         {activeTab === 'berita' ? <BeritaPanel docs={data.berita} /> : null}
         {activeTab === 'profil' ? (

@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import type { JorongRecord, SdgsData } from '@/lib/cms-types'
 import { HoverExpandBox, HoverOverlayCard } from '@/components/ui/HoverInfoCard'
+import { Reveal } from '@/components/ui/Reveal'
 
 const tabs = [
   'Kependudukan',
@@ -277,42 +278,43 @@ export function DataDashboard({
 
       {/* KPI Strip (Always visible, reactive to Jorong filter) */}
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {kpis.map((item) => {
+        {kpis.map((item, idx) => {
           const Icon = item.icon
           return (
-            <HoverOverlayCard
-              key={item.label}
-              accent={item.accent}
-              detailBadge={item.detailBadge}
-              detailTitle={item.detailTitle}
-              detailText={item.detailText}
-              detailMetrics={item.detailMetrics}
-              detailHref={item.detailHref}
-              detailHrefLabel={item.detailHrefLabel}
-              className="min-h-[260px]"
-            >
-              <div className="flex items-start justify-between">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-stone-600">
-                  {item.label}
+            <Reveal key={item.label} variant="up" delay={idx * 80} immediate>
+              <HoverOverlayCard
+                accent={item.accent}
+                detailBadge={item.detailBadge}
+                detailTitle={item.detailTitle}
+                detailText={item.detailText}
+                detailMetrics={item.detailMetrics}
+                detailHref={item.detailHref}
+                detailHrefLabel={item.detailHrefLabel}
+                className="min-h-[260px]"
+              >
+                <div className="flex items-start justify-between">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-stone-600">
+                    {item.label}
+                  </p>
+                  <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300">
+                    <Icon size={18} />
+                  </span>
+                </div>
+                <p className="mt-4 text-3xl font-black text-stone-950">
+                  {item.value}
                 </p>
-                <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300">
-                  <Icon size={18} />
-                </span>
-              </div>
-              <p className="mt-4 text-3xl font-black text-stone-950">
-                {item.value}
-              </p>
-              <p className="mt-1.5 text-xs font-semibold text-stone-600">
-                {item.note}
-              </p>
-            </HoverOverlayCard>
+                <p className="mt-1.5 text-xs font-semibold text-stone-600">
+                  {item.note}
+                </p>
+              </HoverOverlayCard>
+            </Reveal>
           )
         })}
       </div>
 
       {/* TAB-SPECIFIC RICH VIEWS */}
       {tab === 'Kependudukan' && (
-        <div className="grid gap-6 lg:grid-cols-[1.35fr_.85fr]">
+        <div key="tab-kependudukan" className="animate-fade-slide-up grid gap-6 lg:grid-cols-[1.35fr_.85fr]">
           <div className="panel h-[410px]">
             <div className="mb-5 flex items-center justify-between">
               <div>
@@ -408,7 +410,7 @@ export function DataDashboard({
       )}
 
       {tab === 'Wilayah Administratif' && (
-        <div className="space-y-6">
+        <div key="tab-wilayah" className="animate-fade-slide-up space-y-6">
           <div className="rounded-2xl bg-emerald-950 p-6 text-white">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
@@ -466,7 +468,7 @@ export function DataDashboard({
       )}
 
       {tab === 'Kemiskinan & Bansos' && (
-        <div className="grid gap-6 lg:grid-cols-[1.3fr_.7fr]">
+        <div key="tab-bansos" className="animate-fade-slide-up grid gap-6 lg:grid-cols-[1.3fr_.7fr]">
           <div className="panel h-[400px]">
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
               Sebaran Intervensi Sosial
@@ -531,7 +533,7 @@ export function DataDashboard({
       )}
 
       {tab === 'SDGs Nagari' && (
-        <div className="panel space-y-6">
+        <div key="tab-sdgs" className="animate-fade-slide-up panel space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-emerald-950 p-6 text-white">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">
@@ -597,7 +599,7 @@ export function DataDashboard({
       )}
 
       {tab === 'Potensi Nagari' && (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div key="tab-potensi" className="animate-fade-slide-up grid gap-6 md:grid-cols-2">
           {potensiCards.map((item) => {
             const Icon = item.icon
             return (

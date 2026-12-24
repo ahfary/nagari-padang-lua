@@ -19,6 +19,7 @@ import type {
   AdminRole,
   ApplicationStatus,
   PublicContentCategory,
+  ReportStatus,
 } from '@/lib/cms-types'
 import { deleteApplication, updateApplicationStatus } from '@/lib/services-store'
 
@@ -165,6 +166,85 @@ export async function deleteApplicationAction(
   }
 }
 
+const allowedReportStatuses: ReportStatus[] = [
+  'Diterima',
+  'Ditindaklanjuti',
+  'Selesai',
+]
+
+export async function updateReportStatusAction(
+  formData: FormData,
+): Promise<ActionState> {
+  const session = await getAdminSession()
+  if (!session) {
+    redirect('/admin/login')
+  }
+
+  const kodeLaporan = cleanText(formData.get('kodeLaporan'), 40)
+  const status = cleanText(formData.get('status'), 24) as ReportStatus
+
+  if (!kodeLaporan || !allowedReportStatuses.includes(status)) {
+    return {
+      ok: false,
+      message: 'Kode laporan atau status tidak valid.',
+      timestamp: Date.now(),
+    }
+  }
+
+  const updated = await updateCmsData((data) => {
+    const target = data.reports.find((r) => r.kodeLaporan === kodeLaporan)
+    if (!target) return false
+    target.status = status
+    return true
+  })
+
+  if (!updated) {
+    return {
+      ok: false,
+      message: `Laporan ${kodeLaporan} tidak ditemukan.`,
+      timestamp: Date.now(),
+    }
+  }
+
+  refreshAllCaches()
+  return {
+    ok: true,
+    message: `Status laporan ${kodeLaporan} diperbarui menjadi ${status}.`,
+    timestamp: Date.now(),
+  }
+}
+
+export async function deleteReportAction(
+  formData: FormData,
+): Promise<ActionState> {
+  const session = await getAdminSession()
+  if (!session) {
+    redirect('/admin/login')
+  }
+
+  const kodeLaporan = cleanText(formData.get('kodeLaporan'), 40)
+  const removed = await updateCmsData((data) => {
+    const before = data.reports.length
+    data.reports = data.reports.filter((r) => r.kodeLaporan !== kodeLaporan)
+    return data.reports.length < before
+  })
+
+  if (!removed) {
+    return {
+      ok: false,
+      message: 'Laporan tidak ditemukan.',
+      timestamp: Date.now(),
+    }
+  }
+
+  refreshAllCaches()
+  return {
+    ok: true,
+    message: `Laporan ${kodeLaporan} berhasil dihapus.`,
+    timestamp: Date.now(),
+  }
+}
+
 export async function saveBeritaAction(
   _: ActionState,
   formData: FormData,
@@ -304,8 +384,10 @@ export async function saveProfileAction(
   const sambutanJudul = cleanText(formData.get('sambutanJudul'), 160)
   const sambutanTeks = cleanText(formData.get('sambutanTeks'), 1000)
   const waliNagari = cleanText(formData.get('waliNagari'), 120)
+  const fotoWaliNagari = cleanText(formData.get('fotoWaliNagari'), 300)
   const sekretarisNagari = cleanText(formData.get('sekretarisNagari'), 120)
   const ketuaBamus = cleanText(formData.get('ketuaBamus'), 120)
+  const fotoKetuaBamus = cleanText(formData.get('fotoKetuaBamus'), 300)
   const sejarahParagraf1 = cleanText(formData.get('sejarahParagraf1'), 1000)
   const sejarahParagraf2 = cleanText(formData.get('sejarahParagraf2'), 1000)
   const visi = cleanText(formData.get('visi'), 500)
@@ -338,8 +420,10 @@ export async function saveProfileAction(
       sambutanJudul: sambutanJudul || data.profile.sambutanJudul,
       sambutanTeks: sambutanTeks || data.profile.sambutanTeks,
       waliNagari,
+      fotoWaliNagari,
       sekretarisNagari: sekretarisNagari || data.profile.sekretarisNagari,
       ketuaBamus: ketuaBamus || data.profile.ketuaBamus,
+      fotoKetuaBamus,
       sejarahParagraf1: sejarahParagraf1 || data.profile.sejarahParagraf1,
       sejarahParagraf2: sejarahParagraf2 || data.profile.sejarahParagraf2,
       visi,

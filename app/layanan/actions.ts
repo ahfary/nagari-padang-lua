@@ -1,7 +1,8 @@
 'use server'
 
 import { updateTag } from 'next/cache'
-import { CMS_CACHE_TAG } from '@/lib/cms-store'
+import { CMS_CACHE_TAG, updateCmsData } from '@/lib/cms-store'
+import type { ReportCategory } from '@/lib/cms-types'
 import {
   addApplication,
   findApplication,
@@ -98,4 +99,57 @@ export async function trackApplication(
         status: doc.status,
       }
     : { ok: false, message: 'Permohonan tidak ditemukan.' }
+}
+
+const allowedReportCategories: ReportCategory[] = [
+  'Infrastruktur',
+  'Pelayanan',
+  'Kebersihan & Lingkungan',
+  'Sosial',
+  'Usulan Pembangunan',
+]
+
+export async function submitCitizenReport(
+  _: ServiceResult,
+  formData: FormData,
+): Promise<ServiceResult> {
+  const namaPelapor = clean(formData.get('namaPelapor'), 100)
+  const jorongName = clean(formData.get('jorong'), 50) as JorongName
+  const kategori = clean(formData.get('kategori'), 40) as ReportCategory
+  const pesan = clean(formData.get('pesan'), 800)
+
+  if (
+    namaPelapor.length < 3 ||
+    !allowedJorong.includes(jorongName) ||
+    !allowedReportCategories.includes(kategori) ||
+    pesan.length < 10
+  ) {
+    return {
+      ok: false,
+      message:
+        'Lengkapi nama pelapor (min. 3 karakter), jorong, kategori, dan uraian aspirasi (min. 10 karakter).',
+    }
+  }
+
+  const kodeLaporan = `ASP-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`
+
+  await updateCmsData((data) => {
+    data.reports.unshift({
+      kodeLaporan,
+      namaPelapor,
+      jorong: jorongName,
+      kategori,
+      pesan,
+      tanggal: new Date().toISOString().slice(0, 10),
+      status: 'Diterima',
+    })
+  })
+  updateTag(CMS_CACHE_TAG)
+
+  return {
+    ok: true,
+    message:
+      'Aspirasi/pengaduan Anda berhasil diterima dan diteruskan ke Pemerintah Nagari Padang Lua.',
+    ticket: kodeLaporan,
+  }
 }

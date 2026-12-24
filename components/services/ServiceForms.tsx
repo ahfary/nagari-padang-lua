@@ -7,15 +7,18 @@ import {
   FileBadge2,
   HandHeart,
   Home,
+  MessageSquarePlus,
   Search,
   Send,
 } from 'lucide-react'
 import {
   submitApplication,
+  submitCitizenReport,
   trackApplication,
   type ServiceResult,
 } from '@/app/layanan/actions'
 import { HoverExpandBox, HoverOverlayCard } from '@/components/ui/HoverInfoCard'
+import { Reveal } from '@/components/ui/Reveal'
 
 const initial: ServiceResult = { ok: false, message: '' }
 
@@ -87,7 +90,7 @@ const processSteps = [
     title: 'Verifikasi Operator Nagari',
     sub: 'Pengecekan data & validasi jorong.',
     detail:
-      'Operator Kantor Nagari memeriksa kelengkapan data pemohon pada portal Admin CMS dan memperbarui status menjadi Diproses.',
+      'Petugas Kantor Nagari memeriksa kelengkapan data pemohon dan memperbarui status permohonan menjadi Diproses.',
   },
   {
     step: '03',
@@ -106,6 +109,10 @@ export function ServiceForms() {
   )
   const [trackState, trackAction, trackPending] = useActionState(
     trackApplication,
+    initial,
+  )
+  const [reportState, reportAction, reportPending] = useActionState(
+    submitCitizenReport,
     initial,
   )
 
@@ -129,59 +136,61 @@ export function ServiceForms() {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {letterGuides.map((item) => {
+          {letterGuides.map((item, idx) => {
             const Icon = item.icon
             const isPicked = selectedLetter === item.type
             return (
-              <HoverOverlayCard
-                key={item.type}
-                accent={item.accent}
-                detailBadge={item.badge}
-                detailTitle={item.type}
-                detailText={item.detail}
-                detailMetrics={[...item.metrics]}
-                detailAction={{
-                  label: isPicked
-                    ? '✓ Jenis Surat Terpilih'
-                    : 'Pilih Jenis Surat Ini',
-                  onClick: () => {
-                    setSelectedLetter(item.type)
-                    document
-                      .getElementById('form-pengajuan-surat')
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                  },
-                }}
-                className={`min-h-[265px] ${
-                  isPicked ? 'ring-2 ring-emerald-800' : ''
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300">
-                    <Icon size={19} />
-                  </span>
-                  {isPicked ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white">
-                      <CheckCircle2 size={11} /> Dipilih
+              <Reveal key={item.type} variant="up" delay={idx * 80} immediate>
+                <HoverOverlayCard
+                  accent={item.accent}
+                  detailBadge={item.badge}
+                  detailTitle={item.type}
+                  detailText={item.detail}
+                  detailMetrics={[...item.metrics]}
+                  detailAction={{
+                    label: isPicked
+                      ? '✓ Jenis Surat Terpilih'
+                      : 'Pilih Jenis Surat Ini',
+                    onClick: () => {
+                      setSelectedLetter(item.type)
+                      document
+                        .getElementById('form-pengajuan-surat')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    },
+                  }}
+                  className={`min-h-[265px] ${
+                    isPicked ? 'ring-2 ring-emerald-800' : ''
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300">
+                      <Icon size={19} />
                     </span>
-                  ) : null}
-                </div>
-                <h3 className="mt-4 font-serif text-xl font-bold text-stone-950">
-                  {item.type}
-                </h3>
-                <p className="mt-2 text-xs leading-5 text-stone-600">
-                  {item.short}
-                </p>
-              </HoverOverlayCard>
+                    {isPicked ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white">
+                        <CheckCircle2 size={11} /> Dipilih
+                      </span>
+                    ) : null}
+                  </div>
+                  <h3 className="mt-4 font-serif text-xl font-bold text-stone-950">
+                    {item.type}
+                  </h3>
+                  <p className="mt-2 text-xs leading-5 text-stone-600">
+                    {item.short}
+                  </p>
+                </HoverOverlayCard>
+              </Reveal>
             )
           })}
         </div>
       </section>
 
       {/* Main Submission & Tracking Grid */}
-      <div
-        id="form-pengajuan-surat"
-        className="grid gap-7 lg:grid-cols-[1.25fr_.75fr]"
-      >
+      <Reveal variant="up">
+        <div
+          id="form-pengajuan-surat"
+          className="grid gap-7 lg:grid-cols-[1.25fr_.75fr]"
+        >
         <form
           action={submitAction}
           className="panel border-t-4 border-t-emerald-800 p-6 sm:p-8"
@@ -372,6 +381,124 @@ export function ServiceForms() {
           </div>
         </div>
       </div>
+      </Reveal>
+
+      {/* Citizen Aspirasi & Pengaduan Warga Section */}
+      <Reveal variant="up">
+        <section
+          id="aspirasi-warga"
+          className="relative overflow-hidden rounded-3xl border border-stone-200 bg-white p-6 shadow-md sm:p-10"
+        >
+          <div className="marawa-rule absolute inset-x-0 top-0 h-1.5" />
+          <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
+                <MessageSquarePlus size={13} className="text-emerald-800" />
+                Saluran Partisipasi Warga
+              </span>
+              <h2 className="mt-4 font-serif text-3xl font-bold text-stone-950">
+                Aspirasi &amp; Pengaduan Warga
+              </h2>
+              <p className="mt-3 text-sm leading-7 text-stone-600">
+                Laporkan kerusakan jalan tani, irigasi, penerangan, masukan
+                pelayanan, atau usulan pembangunan nagari. Setiap laporan
+                tercatat langsung oleh Pemerintah Nagari Padang Lua untuk segera
+                ditindaklanjuti.
+              </p>
+              <div className="mt-6 space-y-2.5 rounded-2xl border border-stone-200 bg-[#faf7f0] p-4 text-xs text-stone-700">
+                <p className="font-extrabold text-stone-950">
+                  Cakupan Laporan yang Diterima:
+                </p>
+                <p>• Infrastruktur jalan tani, irigasi &amp; fasilitas umum</p>
+                <p>• Masukan kualitas pelayanan administrasi kantor nagari</p>
+                <p>• Kebersihan lingkungan, sosial &amp; usulan Musrenbang</p>
+              </div>
+            </div>
+
+            <form action={reportAction} className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="text-xs font-extrabold uppercase tracking-wider text-stone-700">
+                  Nama Pelapor
+                  <input
+                    required
+                    name="namaPelapor"
+                    className={input}
+                    placeholder="Nama lengkap Anda"
+                  />
+                </label>
+                <label className="text-xs font-extrabold uppercase tracking-wider text-stone-700">
+                  Wilayah Jorong
+                  <select required name="jorong" className={input}>
+                    <option value="">Pilih jorong</option>
+                    {[
+                      'Padang Lua I',
+                      'Padang Lua II',
+                      'Salimpariak',
+                      'Bintuangan',
+                    ].map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-xs font-extrabold uppercase tracking-wider text-stone-700 sm:col-span-2">
+                  Kategori Laporan
+                  <select required name="kategori" className={input}>
+                    <option value="">Pilih kategori aspirasi/pengaduan</option>
+                    {[
+                      'Infrastruktur',
+                      'Pelayanan',
+                      'Kebersihan & Lingkungan',
+                      'Sosial',
+                      'Usulan Pembangunan',
+                    ].map((cat) => (
+                      <option key={cat}>{cat}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-xs font-extrabold uppercase tracking-wider text-stone-700 sm:col-span-2">
+                  Uraian Aspirasi / Laporan
+                  <textarea
+                    required
+                    name="pesan"
+                    rows={4}
+                    className={input}
+                    placeholder="Tuliskan lokasi, kondisi, atau usulan Anda dengan jelas…"
+                  />
+                </label>
+              </div>
+
+              {reportState.message ? (
+                <div
+                  role="status"
+                  className={`rounded-xl border-2 p-4 text-sm font-bold ${
+                    reportState.ok
+                      ? 'border-emerald-800 bg-[#faf7f0] text-stone-950'
+                      : 'border-rose-600 bg-rose-50 text-rose-900'
+                  }`}
+                >
+                  <p>{reportState.message}</p>
+                  {reportState.ticket ? (
+                    <p className="mt-2 inline-block rounded-lg bg-emerald-950 px-3 py-1 font-mono text-sm font-black text-amber-300">
+                      Kode Laporan: {reportState.ticket}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={reportPending}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-950 px-6 py-3.5 text-sm font-extrabold text-amber-300 shadow-lg transition hover:bg-emerald-800 hover:text-white disabled:opacity-50"
+              >
+                <MessageSquarePlus size={17} />
+                {reportPending
+                  ? 'Mengirim Aspirasi…'
+                  : 'Kirim Aspirasi / Pengaduan'}
+              </button>
+            </form>
+          </div>
+        </section>
+      </Reveal>
     </div>
   )
 }

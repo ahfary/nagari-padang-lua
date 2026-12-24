@@ -5,7 +5,7 @@
   --font-serif: var(--font-playfair), "Playfair Display", "Georgia", serif;
 
   /* High-Contrast Minangkabau Marawa Palette
-     (Preserving emerald-* semantic tokens for compatibility across CMS & pages) */
+     Hitam (Obsidian) · Kuning Emas (Sovereign Gold) · Merah (Marawa Crimson) */
   --color-maroon-800: #6b0f1d;
   --color-emerald-950: #0c0a09;
   --color-emerald-900: #1c1614;
@@ -16,7 +16,7 @@
   --color-emerald-50: #faf7f0;
 
   --color-marawa-black: #0c0a09;
-  --color-marawa-charcoal: #1c1816;
+  --color-marawa-charcoal: #1a1614;
   --color-marawa-red: #9f1223;
   --color-marawa-red-bright: #c81e32;
   --color-marawa-gold: #f5b82e;
@@ -32,6 +32,7 @@
   body {
     background: #f6f3ec;
     color: #111110;
+    overflow-x: hidden;
   }
 
   ::selection {
@@ -43,7 +44,7 @@
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
@@ -51,12 +52,33 @@
   }
 }
 
-@keyframes progressFill {
+@keyframes pageEnter {
   from {
-    transform: scaleX(0);
+    opacity: 0;
+    transform: translateY(10px);
   }
   to {
-    transform: scaleX(1);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes subtleGlow {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes marawaTicker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
   }
 }
 
@@ -86,15 +108,19 @@
   }
 
   .page-hero {
-    @apply relative overflow-hidden bg-emerald-950 py-16 text-white sm:py-20;
+    @apply relative overflow-hidden bg-[#0c0a09] py-16 text-white sm:py-22;
   }
 
   .page-hero-pattern {
     background-image:
-      radial-gradient(circle at 88% 20%, rgba(190, 18, 39, 0.34), transparent 46%),
-      radial-gradient(circle at 12% 90%, rgba(245, 184, 46, 0.16), transparent 42%);
+      radial-gradient(circle at 86% 18%, rgba(185, 28, 46, 0.36), transparent 44%),
+      radial-gradient(circle at 10% 88%, rgba(245, 184, 46, 0.2), transparent 40%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: auto, auto, 44px 44px, 44px 44px;
   }
 
+  /* Bendera Marawa Minangkabau: Hitam · Kuning Emas · Merah */
   .marawa-rule {
     background: linear-gradient(
       90deg,
@@ -104,7 +130,56 @@
     );
   }
 
+  .marawa-vertical {
+    background: linear-gradient(
+      180deg,
+      #0c0a09 0 33.333%,
+      #f5b82e 33.333% 66.666%,
+      #b91c2e 66.666%
+    );
+  }
+
   .animate-fade-slide-up {
-    animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fadeSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-page-enter {
+    animation: pageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .animate-subtle-glow {
+    animation: subtleGlow 4s ease-in-out infinite;
+  }
+
+  .animate-ticker {
+    animation: marawaTicker 34s linear infinite;
+  }
+}
+
+/* Citizen Accessibility Widget Overrides */
+html.a11y-high-contrast {
+  filter: contrast(1.18);
+}
+
+html.a11y-highlight-links a {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-slide-up,
+  .animate-page-enter,
+  .animate-subtle-glow,
+  .animate-ticker {
+    animation: none !important;
   }
 }

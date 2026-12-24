@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from 'next/cache'
 import type {
   AdminAccountRecord,
   AdminDashboardData,
+  CitizenReport,
   NagariCmsData,
   NagariPublicCmsData,
   PublicAdminAccount,
@@ -53,6 +54,27 @@ function createInitialAdmin(): AdminAccountRecord {
   }
 }
 
+const seedReports: CitizenReport[] = [
+  {
+    kodeLaporan: 'ASP-2025-R1K2M3',
+    namaPelapor: 'Hendra Saputra',
+    jorong: 'Padang Lua I',
+    kategori: 'Infrastruktur',
+    pesan: 'Usulan perbaikan saluran irigasi sawah di dekat jalur tani menuju Pasar Padang Lua.',
+    tanggal: '2025-02-16',
+    status: 'Ditindaklanjuti',
+  },
+  {
+    kodeLaporan: 'ASP-2025-B4N5P6',
+    namaPelapor: 'Desmawati',
+    jorong: 'Salimpariak',
+    kategori: 'Pelayanan',
+    pesan: 'Terima kasih atas layanan pengajuan surat online, sangat membantu warga yang bekerja pagi.',
+    tanggal: '2025-02-14',
+    status: 'Selesai',
+  },
+]
+
 function createSeedData(): NagariCmsData {
   return {
     updatedAt: new Date().toISOString(),
@@ -69,8 +91,10 @@ function createSeedData(): NagariCmsData {
       sambutanTeks:
         "Assalamu'alaikum Warahmatullahi Wabarakatuh. Portal ini menjadi ikhtiar kami menghadirkan pemerintahan nagari yang terbuka dan mudah dijangkau. Mari bersama menjaga semangat gotong royong serta mendorong kemajuan di Padang Lua.",
       waliNagari: 'H. Yusrizal, S.Ag.',
+      fotoWaliNagari: '',
       sekretarisNagari: 'Rina Fitriani, S.AP.',
       ketuaBamus: 'H. Masril Dt. Rajo',
+      fotoKetuaBamus: '',
       sejarahParagraf1:
         'Padang Lua tumbuh sebagai kawasan permukiman dan perdagangan penting di Banuhampu. Kedekatannya dengan Bukittinggi, lahan pertanian yang subur, dan kekuatan adat Minangkabau membentuk karakter nagari yang terbuka namun tetap berakar.',
       sejarahParagraf2:
@@ -248,6 +272,7 @@ function createSeedData(): NagariCmsData {
         status: 'Menunggu',
       },
     ],
+    reports: [...seedReports],
     admins: [createInitialAdmin()],
   }
 }
@@ -257,8 +282,16 @@ async function ensureCmsFile(): Promise<NagariCmsData> {
   try {
     const raw = await fs.readFile(CMS_FILE_PATH, 'utf8')
     const parsed = JSON.parse(raw) as NagariCmsData
+    let mutated = false
     if (!parsed.admins || parsed.admins.length === 0) {
       parsed.admins = [createInitialAdmin()]
+      mutated = true
+    }
+    if (!Array.isArray(parsed.reports)) {
+      parsed.reports = [...seedReports]
+      mutated = true
+    }
+    if (mutated) {
       await fs.writeFile(CMS_FILE_PATH, JSON.stringify(parsed, null, 2), 'utf8')
     }
     return parsed
@@ -321,6 +354,7 @@ export async function getPublicCmsData(): Promise<NagariPublicCmsData> {
     sdgs: data.sdgs,
     berita: data.berita,
     applications: data.applications,
+    reports: data.reports,
   }
 }
 
@@ -334,6 +368,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
     sdgs: data.sdgs,
     berita: data.berita,
     applications: data.applications,
+    reports: data.reports,
     admins: data.admins.map(sanitizeAdminAccount),
   }
 }

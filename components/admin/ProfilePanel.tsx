@@ -131,6 +131,30 @@ export function ProfilePanel({ profile }: { profile: NagariProfile }) {
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-emerald-700 focus:bg-white"
               />
             </div>
+            <div className="sm:col-span-3 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-600">
+                  URL Foto Resmi Wali Nagari (Opsional)
+                </label>
+                <input
+                  name="fotoWaliNagari"
+                  defaultValue={profile.fotoWaliNagari ?? ''}
+                  placeholder="/images/wali-nagari.jpg atau https://..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:border-emerald-700 focus:bg-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-600">
+                  URL Foto Resmi Ketua Bamus (Opsional)
+                </label>
+                <input
+                  name="fotoKetuaBamus"
+                  defaultValue={profile.fotoKetuaBamus ?? ''}
+                  placeholder="/images/ketua-bamus.jpg atau https://..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:border-emerald-700 focus:bg-white"
+                />
+              </div>
+            </div>
           </div>
 
           <h3 className="pt-2 text-xs font-black uppercase tracking-wider text-amber-600">

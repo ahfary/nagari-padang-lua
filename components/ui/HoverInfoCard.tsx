@@ -180,10 +180,14 @@ export function HoverExpandBox({
   className = '',
 }: HoverExpandBoxProps) {
   const [open, setOpen] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const expanded = open || hovered
 
   return (
     <div
       tabIndex={0}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       onClick={() => setOpen((v) => !v)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -203,15 +207,15 @@ export function HoverExpandBox({
           size={16}
           className={`mt-1 shrink-0 transition-transform duration-300 ${
             dark ? 'text-amber-300' : 'text-stone-600 group-hover:text-emerald-800'
-          } ${open ? 'rotate-180' : 'group-hover:rotate-180'}`}
+          } ${expanded ? 'rotate-180' : ''}`}
         />
       </div>
 
       <div
         className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-          open
+          expanded
             ? 'grid-rows-[1fr] opacity-100'
-            : 'grid-rows-[0fr] opacity-0 group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-within:grid-rows-[1fr] group-focus-within:opacity-100'
+            : 'grid-rows-[0fr] opacity-0 group-focus-within:grid-rows-[1fr] group-focus-within:opacity-100'
         }`}
       >
         <div className="min-h-0 overflow-hidden">

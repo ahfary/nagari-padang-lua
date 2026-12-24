@@ -55,8 +55,10 @@ export type NagariProfile = {
   sambutanJudul: string
   sambutanTeks: string
   waliNagari: string
+  fotoWaliNagari?: string
   sekretarisNagari: string
   ketuaBamus: string
+  fotoKetuaBamus?: string
   sejarahParagraf1: string
   sejarahParagraf2: string
   visi: string
@@ -123,6 +125,25 @@ export type PublicAdminAccount = {
   createdAt: string
 }
 
+export type ReportCategory =
+  | 'Infrastruktur'
+  | 'Pelayanan'
+  | 'Kebersihan & Lingkungan'
+  | 'Sosial'
+  | 'Usulan Pembangunan'
+
+export type ReportStatus = 'Diterima' | 'Ditindaklanjuti' | 'Selesai'
+
+export type CitizenReport = {
+  kodeLaporan: string
+  namaPelapor: string
+  jorong: JorongName
+  kategori: ReportCategory
+  pesan: string
+  tanggal: string
+  status: ReportStatus
+}
+
 export type NagariCmsData = {
   updatedAt: string
   profile: NagariProfile
@@ -131,6 +152,7 @@ export type NagariCmsData = {
   sdgs: SdgsData
   berita: PublicContentDoc[]
   applications: ServiceApplication[]
+  reports: CitizenReport[]
   admins: AdminAccountRecord[]
 }
 

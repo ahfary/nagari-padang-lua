@@ -214,5 +214,25 @@
       "passwordHash": "becec8e1df46c7e5a6762a28cf0b31ebca10e5455f9bd60ac8dfe2a6154cc39d37453ece152c67b959f1780be3e46ebec357fb7ce178b863ffbbfd1b6ec23a99",
       "createdAt": "2025-02-01"
     }
+  ],
+  "reports": [
+    {
+      "kodeLaporan": "ASP-2025-R1K2M3",
+      "namaPelapor": "Hendra Saputra",
+      "jorong": "Padang Lua I",
+      "kategori": "Infrastruktur",
+      "pesan": "Usulan perbaikan saluran irigasi sawah di dekat jalur tani menuju Pasar Padang Lua.",
+      "tanggal": "2025-02-16",
+      "status": "Ditindaklanjuti"
+    },
+    {
+      "kodeLaporan": "ASP-2025-B4N5P6",
+      "namaPelapor": "Desmawati",
+      "jorong": "Salimpariak",
+      "kategori": "Pelayanan",
+      "pesan": "Terima kasih atas layanan pengajuan surat online, sangat membantu warga yang bekerja pagi.",
+      "tanggal": "2025-02-14",
+      "status": "Selesai"
+    }
   ]
 }
