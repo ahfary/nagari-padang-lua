@@ -13,7 +13,7 @@ async function LoginGate() {
 
 export default function AdminLoginPage() {
   return (
-    <main className="grid min-h-[78vh] place-items-center bg-slate-50 px-5 py-16">
+    <main className="grid min-h-[78vh] place-items-center bg-[#f6f3ec] px-5 py-16">
       <Suspense
         fallback={
           <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 shadow-sm">

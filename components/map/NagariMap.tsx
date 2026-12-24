@@ -153,19 +153,23 @@ export default function NagariMap() {
 
   return (
     <div className="space-y-7">
-      <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl lg:grid-cols-[300px_1fr]">
-        <aside className="z-10 border-b border-slate-200 bg-white p-5 lg:border-b-0 lg:border-r">
-          <div className="flex items-center gap-2">
-            <Filter size={18} className="text-emerald-700" />
-            <h2 className="font-bold">Filter Data Rumah</h2>
+      <div className="grid overflow-hidden rounded-2xl border-2 border-stone-200 bg-white shadow-xl lg:grid-cols-[310px_1fr]">
+        <aside className="z-10 border-b border-stone-200 bg-[#faf7f0] p-5 lg:border-b-0 lg:border-r">
+          <div className="flex items-center gap-2.5 border-b border-stone-200 pb-4">
+            <span className="rounded-lg bg-emerald-950 p-2 text-amber-300">
+              <Filter size={16} />
+            </span>
+            <h2 className="font-serif text-lg font-bold text-stone-950">
+              Filter Data Rumah
+            </h2>
           </div>
 
-          <label className="mt-6 block text-xs font-bold uppercase tracking-wider text-slate-500">
+          <label className="mt-5 block text-xs font-extrabold uppercase tracking-wider text-stone-700">
             Jorong
             <select
               value={jorong}
               onChange={(e) => setJorong(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm font-semibold text-slate-700"
+              className="mt-2 w-full rounded-xl border-2 border-stone-300 bg-white p-3 text-sm font-bold text-stone-950 outline-none focus:border-emerald-800"
             >
               <option>Semua Jorong</option>
               {jorongs.map((j) => (
@@ -174,12 +178,12 @@ export default function NagariMap() {
             </select>
           </label>
 
-          <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-slate-500">
+          <label className="mt-4 block text-xs font-extrabold uppercase tracking-wider text-stone-700">
             Status rumah
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm font-semibold text-slate-700"
+              className="mt-2 w-full rounded-xl border-2 border-stone-300 bg-white p-3 text-sm font-bold text-stone-950 outline-none focus:border-emerald-800"
             >
               <option>Semua Status</option>
               <option>Layak</option>
@@ -188,15 +192,15 @@ export default function NagariMap() {
             </select>
           </label>
 
-          <div className="mt-7 border-t border-slate-200 pt-5">
-            <p className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-500">
-              <Layers3 size={15} /> Layer
+          <div className="mt-6 border-t border-stone-200 pt-5">
+            <p className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-stone-700">
+              <Layers3 size={15} className="text-emerald-800" /> Kontrol Layer
             </p>
             {(Object.keys(layerLabels) as Array<keyof typeof layerLabels>).map(
               (key) => (
                 <label
                   key={key}
-                  className="flex items-center justify-between py-2 text-sm font-semibold"
+                  className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-2 text-sm font-bold text-stone-900 transition hover:bg-white"
                 >
                   <span>{layerLabels[key]}</span>
                   <input
@@ -205,26 +209,26 @@ export default function NagariMap() {
                     onChange={() =>
                       setLayers((l) => ({ ...l, [key]: !l[key] }))
                     }
-                    className="size-4 accent-red-700"
+                    className="size-4 accent-emerald-800"
                   />
                 </label>
               ),
             )}
           </div>
 
-          <div className="mt-6 rounded-xl bg-slate-50 p-4 text-xs">
-            <p className="font-bold text-slate-800">
-              {filtered.length} rumah ditampilkan
+          <div className="mt-5 rounded-xl bg-emerald-950 p-4 text-xs text-white">
+            <p className="font-extrabold text-amber-300">
+              {filtered.length} titik rumah ditampilkan
             </p>
-            <div className="mt-3 space-y-2 text-slate-600">
-              <p>
-                <span className="text-emerald-600">●</span> Layak Huni
+            <div className="mt-3 space-y-2 font-semibold text-stone-200">
+              <p className="flex items-center gap-2">
+                <span className="size-2.5 rounded-full bg-green-500" /> Layak Huni
               </p>
-              <p>
-                <span className="text-yellow-500">●</span> Perlu Renovasi
+              <p className="flex items-center gap-2">
+                <span className="size-2.5 rounded-full bg-yellow-400" /> Perlu Renovasi
               </p>
-              <p>
-                <span className="text-red-600">●</span> Tidak Layak Huni
+              <p className="flex items-center gap-2">
+                <span className="size-2.5 rounded-full bg-red-600" /> Tidak Layak Huni
               </p>
             </div>
           </div>
@@ -233,13 +237,13 @@ export default function NagariMap() {
             href="/documents/peta-batas-administrasi-padang-lua.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-emerald-950 px-4 py-3 text-xs font-bold text-white transition hover:bg-emerald-900"
+            className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-xs font-extrabold text-white shadow-md transition hover:bg-emerald-700"
           >
             <FileDown size={15} /> Unduh Peta Resmi PDF
           </a>
         </aside>
 
-        <div className="relative h-[680px]">
+        <div className="relative isolate z-0 h-[680px]">
           <MapContainer
             bounds={officialBounds}
             boundsOptions={{ padding: [18, 18] }}

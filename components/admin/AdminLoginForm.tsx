@@ -23,7 +23,7 @@ export function AdminLoginForm() {
         <h1 className="mt-4 font-serif text-3xl font-bold">
           Masuk CMS Nagari
         </h1>
-        <p className="mt-2 text-sm text-emerald-100/70">
+        <p className="mt-2 text-sm text-stone-200">
           Kelola data Nagari Padang Lua, publikasi berita, APBNagari, dan
           antrean layanan surat.
         </p>

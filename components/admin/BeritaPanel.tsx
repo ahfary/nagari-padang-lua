@@ -31,6 +31,8 @@ const categories: PublicContentCategory[] = [
 const imagePresets = [
   { label: 'Tanpa Gambar', url: '' },
   { label: 'Hero Persawahan Padang Lua', url: '/images/padang-lua-hero.png' },
+  { label: 'Hortikultura Padang Lua', url: '/images/carousel-hortikultura.jpg' },
+  { label: 'Budaya & Marawa', url: '/images/carousel-budaya-marawa.jpg' },
   { label: 'Peta Resmi Padang Lua', url: '/images/peta-resmi-padang-lua.webp' },
 ]
 

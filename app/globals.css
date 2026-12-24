@@ -1,16 +1,27 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), "Inter", "Segoe UI", sans-serif;
-  --font-serif: "Georgia", "Times New Roman", serif;
-  --color-maroon-800: #711b2d;
-  --color-emerald-950: #12100e;
-  --color-emerald-900: #201a16;
-  --color-emerald-800: #b51f2e;
-  --color-emerald-700: #cf2638;
-  --color-emerald-600: #df3345;
-  --color-emerald-100: #fff0c2;
-  --color-emerald-50: #fffaf0;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --font-serif: var(--font-playfair), "Playfair Display", "Georgia", serif;
+
+  /* High-Contrast Minangkabau Marawa Palette
+     (Preserving emerald-* semantic tokens for compatibility across CMS & pages) */
+  --color-maroon-800: #6b0f1d;
+  --color-emerald-950: #0c0a09;
+  --color-emerald-900: #1c1614;
+  --color-emerald-800: #9f1223;
+  --color-emerald-700: #be1227;
+  --color-emerald-600: #d91c34;
+  --color-emerald-100: #fef3c7;
+  --color-emerald-50: #faf7f0;
+
+  --color-marawa-black: #0c0a09;
+  --color-marawa-charcoal: #1c1816;
+  --color-marawa-red: #9f1223;
+  --color-marawa-red-bright: #c81e32;
+  --color-marawa-gold: #f5b82e;
+  --color-marawa-gold-deep: #92400e;
+  --color-surface-ivory: #f6f3ec;
 }
 
 @layer base {
@@ -19,39 +30,81 @@
   }
 
   body {
-    background: #fff;
-    color: #17211d;
+    background: #f6f3ec;
+    color: #111110;
   }
 
   ::selection {
-    background: #f6c744;
-    color: #15110e;
+    background: #f5b82e;
+    color: #0c0a09;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes progressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 
 @layer components {
   .section-kicker {
-    @apply mb-3 text-xs font-black uppercase tracking-[0.2em] text-amber-600;
+    @apply mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.22em] text-amber-800;
+  }
+
+  .section-kicker-dark {
+    @apply mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.22em] text-amber-300;
   }
 
   .section-title {
-    @apply font-serif text-3xl font-bold leading-tight text-emerald-950 sm:text-5xl;
+    @apply font-serif text-3xl font-bold leading-[1.12] tracking-tight text-stone-950 sm:text-5xl;
   }
 
   .page-shell {
-    @apply mx-auto max-w-7xl px-5 py-16 sm:py-20;
+    @apply mx-auto max-w-7xl px-5 py-14 sm:py-20;
   }
 
   .panel {
-    @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm;
+    @apply rounded-2xl border border-stone-200/90 bg-white p-6 shadow-sm transition-all duration-300;
+  }
+
+  .panel-elevated {
+    @apply rounded-2xl border border-stone-200 bg-white p-6 shadow-lg shadow-stone-950/5 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-800/60 hover:shadow-2xl hover:shadow-stone-950/10;
+  }
+
+  .page-hero {
+    @apply relative overflow-hidden bg-emerald-950 py-16 text-white sm:py-20;
+  }
+
+  .page-hero-pattern {
+    background-image:
+      radial-gradient(circle at 88% 20%, rgba(190, 18, 39, 0.34), transparent 46%),
+      radial-gradient(circle at 12% 90%, rgba(245, 184, 46, 0.16), transparent 42%);
   }
 
   .marawa-rule {
     background: linear-gradient(
       90deg,
-      #b51f2e 0 33.333%,
-      #f6c744 33.333% 66.666%,
-      #15110e 66.666%
+      #0c0a09 0 33.333%,
+      #f5b82e 33.333% 66.666%,
+      #b91c2e 66.666%
     );
+  }
+
+  .animate-fade-slide-up {
+    animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }

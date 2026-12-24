@@ -77,8 +77,8 @@ export function AdminCmsWorkspace({
   ]
 
   return (
-    <main className="bg-slate-50">
-      <section className="bg-emerald-950 py-14 text-white">
+    <main className="bg-[#f6f3ec]">
+      <section className="page-hero-pattern bg-emerald-950 py-14 text-white">
         <div className="mx-auto max-w-7xl px-5">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div>
@@ -88,7 +88,7 @@ export function AdminCmsWorkspace({
               <h1 className="font-serif text-4xl font-bold sm:text-5xl">
                 Portal Admin {data.profile.namaNagari}
               </h1>
-              <p className="mt-3 max-w-2xl text-sm text-emerald-100/75">
+              <p className="mt-3 max-w-2xl text-sm text-stone-200">
                 Perbarui profil nagari, data kependudukan per jorong, berita,
                 APBNagari, SDGs, serta status permohonan surat warga secara
                 langsung.
