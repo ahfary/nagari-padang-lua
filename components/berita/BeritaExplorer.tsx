@@ -35,6 +35,7 @@ export function BeritaExplorer({
 }) {
   const [category, setCategory] = useState<string>('Semua')
   const [query, setQuery] = useState('')
+  const [mobileTab, setMobileTab] = useState<'berita' | 'apbn'>('berita')
   const [activeDoc, setActiveDoc] = useState<PublicContentDoc | null>(null)
 
   useEffect(() => {
@@ -65,17 +66,56 @@ export function BeritaExplorer({
   }, [docs, category, query])
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.25fr_.75fr] lg:items-start">
-      <div className="space-y-6">
+    <div className="space-y-5 lg:space-y-0">
+      {/* Mobile Quick Toggle between Kabar Nagari & APBNagari */}
+      <div
+        role="tablist"
+        aria-label="Pilih tampilan Berita atau APBNagari"
+        className="grid grid-cols-2 gap-1.5 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-sm lg:hidden"
+      >
+        <button
+          role="tab"
+          aria-selected={mobileTab === 'berita'}
+          type="button"
+          onClick={() => setMobileTab('berita')}
+          className={`rounded-xl py-2.5 text-xs font-extrabold transition ${
+            mobileTab === 'berita'
+              ? 'bg-emerald-950 text-amber-300 shadow-sm'
+              : 'text-stone-700 hover:bg-[#faf7f0]'
+          }`}
+        >
+          Kabar Nagari ({docs.length})
+        </button>
+        <button
+          role="tab"
+          aria-selected={mobileTab === 'apbn'}
+          type="button"
+          onClick={() => setMobileTab('apbn')}
+          className={`rounded-xl py-2.5 text-xs font-extrabold transition ${
+            mobileTab === 'apbn'
+              ? 'bg-emerald-950 text-amber-300 shadow-sm'
+              : 'text-stone-700 hover:bg-[#faf7f0]'
+          }`}
+        >
+          APBNagari {apbNagari.tahun}
+        </button>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1.25fr_.75fr] lg:items-start lg:gap-8">
+      <div
+        className={`min-w-0 space-y-5 sm:space-y-6 ${
+          mobileTab === 'berita' ? 'block' : 'hidden lg:block'
+        }`}
+      >
         {/* Filter & Search Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-          <div className="flex flex-wrap gap-1.5">
+        <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-4">
+          <div className="flex min-w-0 max-w-full flex-nowrap gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:pb-0">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+                className={`shrink-0 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-extrabold transition sm:px-3.5 sm:py-2 ${
                   category === cat
                     ? 'bg-emerald-950 text-amber-300 shadow-sm'
                     : 'bg-[#faf7f0] text-stone-700 hover:bg-amber-100 hover:text-stone-950'
@@ -118,7 +158,7 @@ export function BeritaExplorer({
                   className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-stone-200 border-t-4 border-t-emerald-800 bg-white shadow-md shadow-stone-950/5 outline-none transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-800 hover:shadow-2xl focus-visible:ring-2 focus-visible:ring-amber-500"
                 >
                   {doc.gambar?.url ? (
-                    <div className="relative h-48 overflow-hidden">
+                    <div className="relative h-36 overflow-hidden sm:h-48">
                       <Image
                         src={doc.gambar.url}
                         alt={doc.gambar.alt || doc.judul}
@@ -132,15 +172,15 @@ export function BeritaExplorer({
                       </span>
                     </div>
                   ) : (
-                    <div className="relative grid h-48 place-items-center bg-gradient-to-br from-emerald-950 via-[#2a1517] to-emerald-800 text-amber-300">
-                      <Newspaper size={42} />
+                    <div className="relative grid h-36 place-items-center bg-gradient-to-br from-emerald-950 via-[#2a1517] to-emerald-800 text-amber-300 sm:h-48">
+                      <Newspaper size={36} className="sm:size-[42px]" />
                       <span className="absolute left-3.5 top-3.5 rounded-full bg-amber-400 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-stone-950">
                         {doc.kategori}
                       </span>
                     </div>
                   )}
 
-                  <div className="flex flex-1 flex-col justify-between p-5">
+                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                     <div>
                       <p className="flex items-center gap-1.5 text-xs font-bold text-stone-500">
                         <CalendarDays size={13} className="text-emerald-800" />
@@ -155,16 +195,16 @@ export function BeritaExplorer({
                             )
                           : 'Terbaru'}
                       </p>
-                      <h3 className="mt-2 font-serif text-xl font-bold leading-snug text-stone-950 transition group-hover:text-emerald-800">
+                      <h3 className="mt-1.5 font-serif text-lg font-bold leading-snug text-stone-950 transition group-hover:text-emerald-800 sm:mt-2 sm:text-xl">
                         {doc.judul}
                       </h3>
-                      <p className="mt-2.5 text-sm leading-6 text-stone-700">
+                      <p className="mt-2 line-clamp-2 text-xs leading-5 text-stone-700 sm:mt-2.5 sm:line-clamp-none sm:text-sm sm:leading-6">
                         {doc.ringkasan}
                       </p>
                     </div>
 
                     {/* Subtle hover-revealed reading cue */}
-                    <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-xs font-extrabold text-emerald-800">
+                    <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-2.5 text-xs font-extrabold text-emerald-800 sm:mt-4 sm:pt-3">
                       <span>Klik untuk baca fokus</span>
                       <Sparkles
                         size={14}
@@ -185,8 +225,13 @@ export function BeritaExplorer({
       </div>
 
       {/* High-Contrast Interactive APBNagari Sidebar */}
-      <Reveal variant="left" delay={140} immediate>
-        <aside className="relative overflow-hidden rounded-3xl border border-stone-800 bg-emerald-950 p-7 text-white shadow-2xl">
+      <Reveal
+        variant="left"
+        delay={120}
+        immediate
+        className={`min-w-0 ${mobileTab === 'apbn' ? 'block' : 'hidden lg:block'}`}
+      >
+        <aside className="relative overflow-hidden rounded-2xl border border-stone-800 bg-emerald-950 p-5 text-white shadow-2xl sm:rounded-3xl sm:p-7">
         <div className="marawa-rule absolute inset-x-0 top-0 h-1.5" />
         <div className="flex items-center justify-between">
           <span className="inline-flex rounded-xl border border-amber-400/40 bg-amber-400/15 p-2.5 text-amber-300">
@@ -241,6 +286,7 @@ export function BeritaExplorer({
         </div>
       </aside>
       </Reveal>
+      </div>
 
       {/* Focused Reading Modal */}
       {activeDoc && typeof document !== 'undefined'

@@ -27,6 +27,7 @@ import {
 import type { JorongRecord, SdgsData } from '@/lib/cms-types'
 import { HoverExpandBox, HoverOverlayCard } from '@/components/ui/HoverInfoCard'
 import { Reveal } from '@/components/ui/Reveal'
+import { StackedCardCarousel } from '@/components/ui/StackedCardCarousel'
 
 const tabs = [
   'Kependudukan',
@@ -224,13 +225,13 @@ export function DataDashboard({
   ]
 
   return (
-    <div className="space-y-8">
-      {/* Interactive Tab Switcher + Jorong Filter */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-3 shadow-sm">
+    <div className="space-y-6 sm:space-y-8">
+      {/* Interactive Tab Switcher + Jorong Filter (Single-Row Swipe on Mobile) */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-3 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         <div
           role="tablist"
           aria-label="Tema Infografis Nagari"
-          className="flex flex-wrap gap-1.5"
+          className="flex flex-nowrap gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:pb-0"
         >
           {tabs.map((item) => (
             <button
@@ -239,7 +240,7 @@ export function DataDashboard({
               aria-selected={tab === item}
               type="button"
               onClick={() => setTab(item)}
-              className={`whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm ${
+              className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-extrabold transition sm:px-4 sm:py-2.5 sm:text-sm ${
                 tab === item
                   ? 'bg-emerald-950 text-amber-300 shadow-md'
                   : 'bg-[#faf7f0] text-stone-700 hover:bg-amber-100 hover:text-stone-950'
@@ -250,12 +251,12 @@ export function DataDashboard({
           ))}
         </div>
 
-        <label className="flex items-center gap-2.5 px-2 text-xs font-extrabold uppercase tracking-wider text-stone-700">
-          <span>Wilayah</span>
+        <label className="flex items-center justify-between gap-2.5 border-t border-stone-100 px-1 pt-2.5 text-xs font-extrabold uppercase tracking-wider text-stone-700 lg:border-t-0 lg:px-2 lg:pt-0">
+          <span>Filter Wilayah</span>
           <select
             value={jorong}
             onChange={(e) => setJorong(e.target.value)}
-            className="rounded-xl border-2 border-stone-900 bg-white px-3.5 py-2 text-xs font-bold text-stone-950 outline-none focus:border-emerald-800"
+            className="rounded-xl border-2 border-stone-900 bg-white px-3 py-1.5 text-xs font-bold text-stone-950 outline-none focus:border-emerald-800 sm:px-3.5 sm:py-2"
           >
             <option>Semua Jorong</option>
             {rows.map((r) => (
@@ -266,22 +267,25 @@ export function DataDashboard({
       </div>
 
       {/* Active Section Banner */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <p className="section-kicker">Tema Data Aktif · {jorong}</p>
-          <h2 className="section-title text-3xl sm:text-4xl">{tab}</h2>
+          <h2 className="section-title text-2xl sm:text-4xl">{tab}</h2>
         </div>
-        <p className="text-xs font-bold text-stone-600">
-          Arahkan kursor pada tiap kotak informasi untuk melihat rincian
+        <p className="text-[11px] font-bold text-stone-600 sm:text-xs">
+          <span className="md:hidden">Ketuk kotak untuk rincian</span>
+          <span className="hidden md:inline">
+            Arahkan kursor pada tiap kotak informasi untuk melihat rincian
+          </span>
         </p>
       </div>
 
-      {/* KPI Strip (Always visible, reactive to Jorong filter) */}
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      {/* KPI Strip (Compact 2x2 on Mobile, 4-col on Desktop) */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
         {kpis.map((item, idx) => {
           const Icon = item.icon
           return (
-            <Reveal key={item.label} variant="up" delay={idx * 80} immediate>
+            <Reveal key={item.label} variant="up" delay={idx * 70} immediate>
               <HoverOverlayCard
                 accent={item.accent}
                 detailBadge={item.detailBadge}
@@ -290,20 +294,20 @@ export function DataDashboard({
                 detailMetrics={item.detailMetrics}
                 detailHref={item.detailHref}
                 detailHrefLabel={item.detailHrefLabel}
-                className="min-h-[260px]"
+                className="min-h-[168px] sm:min-h-[260px]"
               >
-                <div className="flex items-start justify-between">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-stone-600">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-stone-600 sm:text-xs">
                     {item.label}
                   </p>
-                  <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300">
-                    <Icon size={18} />
+                  <span className="rounded-lg bg-emerald-950 p-1.5 text-amber-300 sm:rounded-xl sm:p-2.5">
+                    <Icon size={15} className="sm:size-[18px]" />
                   </span>
                 </div>
-                <p className="mt-4 text-3xl font-black text-stone-950">
+                <p className="mt-2.5 text-xl font-black text-stone-950 sm:mt-4 sm:text-3xl">
                   {item.value}
                 </p>
-                <p className="mt-1.5 text-xs font-semibold text-stone-600">
+                <p className="mt-1 line-clamp-2 text-[11px] font-semibold text-stone-600 sm:mt-1.5 sm:text-xs">
                   {item.note}
                 </p>
               </HoverOverlayCard>
@@ -314,23 +318,23 @@ export function DataDashboard({
 
       {/* TAB-SPECIFIC RICH VIEWS */}
       {tab === 'Kependudukan' && (
-        <div key="tab-kependudukan" className="animate-fade-slide-up grid gap-6 lg:grid-cols-[1.35fr_.85fr]">
-          <div className="panel h-[410px]">
-            <div className="mb-5 flex items-center justify-between">
+        <div key="tab-kependudukan" className="animate-fade-slide-up grid gap-5 sm:gap-6 lg:grid-cols-[1.35fr_.85fr]">
+          <div className="panel h-[330px] sm:h-[410px]">
+            <div className="mb-3 flex flex-col gap-2 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
                   Grafik Demografi
                 </p>
-                <h3 className="font-serif text-xl font-bold text-stone-950">
+                <h3 className="font-serif text-lg font-bold text-stone-950 sm:text-xl">
                   Komposisi Penduduk per Jorong
                 </h3>
               </div>
-              <div className="flex items-center gap-4 text-xs font-bold">
-                <span className="text-emerald-800">● Laki-laki</span>
-                <span className="text-amber-700">● Perempuan</span>
+              <div className="flex flex-wrap items-center gap-3 text-xs font-bold sm:gap-4">
+                <span className="whitespace-nowrap text-emerald-800">● Laki-laki</span>
+                <span className="whitespace-nowrap text-amber-700">● Perempuan</span>
               </div>
             </div>
-            <ResponsiveContainer width="100%" height="80%">
+            <ResponsiveContainer width="100%" height="76%">
               <BarChart data={data}>
                 <CartesianGrid
                   strokeDasharray="3 3"
@@ -363,7 +367,7 @@ export function DataDashboard({
             </ResponsiveContainer>
           </div>
 
-          <div className="panel h-[410px]">
+          <div className="panel h-[310px] sm:h-[410px]">
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
               Proporsi Hunian
             </p>
@@ -377,8 +381,8 @@ export function DataDashboard({
                     { name: 'Rumah Layak Huni (RLH)', value: rlh },
                     { name: 'Tidak Layak Huni (RTLH)', value: rtlh },
                   ]}
-                  innerRadius={70}
-                  outerRadius={102}
+                  innerRadius="55%"
+                  outerRadius="82%"
                   paddingAngle={4}
                   dataKey="value"
                 >
@@ -427,7 +431,10 @@ export function DataDashboard({
             </div>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <StackedCardCarousel
+            ariaLabel="Wilayah Administratif Jorong"
+            desktopGridClassName="md:grid-cols-2 md:gap-5 lg:grid-cols-4"
+          >
             {data.map((r, i) => {
               const pct = Math.round((r.penduduk / Math.max(1, rows.reduce((s, x) => s + x.penduduk, 0))) * 100)
               return (
@@ -443,18 +450,18 @@ export function DataDashboard({
                   ]}
                   detailHref="/peta"
                   detailHrefLabel="Buka Zona di WebGIS"
-                  className="min-h-[270px]"
+                  className="min-h-[235px] md:min-h-[270px]"
                 >
                   <span className="inline-flex items-center gap-1 rounded-full bg-stone-950 px-2.5 py-1 text-[10px] font-extrabold uppercase text-amber-300">
                     <MapPin size={11} /> Wilayah 0{i + 1}
                   </span>
-                  <h3 className="mt-4 font-serif text-2xl font-bold text-stone-950">
+                  <h3 className="mt-4 font-serif text-xl font-bold text-stone-950 sm:text-2xl">
                     {r.name}
                   </h3>
                   <p className="mt-1 text-xs font-semibold text-stone-600">
                     Kepala Jorong: <b className="text-stone-950">{r.kepalaJorong}</b>
                   </p>
-                  <p className="mt-4 text-2xl font-black text-emerald-800">
+                  <p className="mt-3 text-2xl font-black text-emerald-800 sm:mt-4">
                     {pct}%{' '}
                     <span className="text-xs font-bold text-stone-600">
                       porsi penduduk
@@ -463,13 +470,13 @@ export function DataDashboard({
                 </HoverOverlayCard>
               )
             })}
-          </div>
+          </StackedCardCarousel>
         </div>
       )}
 
       {tab === 'Kemiskinan & Bansos' && (
-        <div key="tab-bansos" className="animate-fade-slide-up grid gap-6 lg:grid-cols-[1.3fr_.7fr]">
-          <div className="panel h-[400px]">
+        <div key="tab-bansos" className="animate-fade-slide-up grid gap-5 sm:gap-6 lg:grid-cols-[1.3fr_.7fr]">
+          <div className="panel h-[310px] sm:h-[400px]">
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
               Sebaran Intervensi Sosial
             </p>
@@ -499,35 +506,41 @@ export function DataDashboard({
             <h3 className="font-serif text-xl font-bold text-stone-950">
               Mekanisme Penyaluran &amp; Verifikasi
             </h3>
-            {[
-              {
-                title: 'Pendataan Berbasis Jorong',
-                sub: 'Validasi berkala oleh Kepala Jorong',
-                detail:
-                  'Setiap perubahan status keluarga penerima bantuan diverifikasi melalui musyawarah jorong agar tidak tumpang tindih dan tetap tepat sasaran.',
-              },
-              {
-                title: 'Prioritas Bedah Rumah (RTLH)',
-                sub: `${rtlh} unit terdata perlu intervensi`,
-                detail:
-                  'Rumah dengan indikator atap/dinding/sanitasi kurang layak diprioritaskan pada usulan APBNagari dan program bantuan stimulan perumahan kabupaten.',
-              },
-              {
-                title: 'Dukungan Surat SKTM Online',
-                sub: 'Integrasi dengan Layanan Administrasi',
-                detail:
-                  'Warga yang membutuhkan Surat Keterangan Tidak Mampu untuk pendidikan atau kesehatan dapat mengajukan langsung melalui laman Layanan.',
-              },
-            ].map((box) => (
-              <HoverExpandBox
-                key={box.title}
-                detailBadge="Penjelasan Program"
-                detailText={box.detail}
-              >
-                <p className="font-bold text-stone-950">{box.title}</p>
-                <p className="mt-0.5 text-xs text-stone-600">{box.sub}</p>
-              </HoverExpandBox>
-            ))}
+            <StackedCardCarousel
+              ariaLabel="Mekanisme Penyaluran dan Verifikasi Bantuan"
+              desktopGridClassName="md:grid-cols-1 md:gap-3"
+            >
+              {[
+                {
+                  title: 'Pendataan Berbasis Jorong',
+                  sub: 'Validasi berkala oleh Kepala Jorong',
+                  detail:
+                    'Setiap perubahan status keluarga penerima bantuan diverifikasi melalui musyawarah jorong agar tidak tumpang tindih dan tetap tepat sasaran.',
+                },
+                {
+                  title: 'Prioritas Bedah Rumah (RTLH)',
+                  sub: `${rtlh} unit terdata perlu intervensi`,
+                  detail:
+                    'Rumah dengan indikator atap/dinding/sanitasi kurang layak diprioritaskan pada usulan APBNagari dan program bantuan stimulan perumahan kabupaten.',
+                },
+                {
+                  title: 'Dukungan Surat SKTM Online',
+                  sub: 'Integrasi dengan Layanan Administrasi',
+                  detail:
+                    'Warga yang membutuhkan Surat Keterangan Tidak Mampu untuk pendidikan atau kesehatan dapat mengajukan langsung melalui laman Layanan.',
+                },
+              ].map((box) => (
+                <HoverExpandBox
+                  key={box.title}
+                  detailBadge="Penjelasan Program"
+                  detailText={box.detail}
+                  className="h-full"
+                >
+                  <p className="font-bold text-stone-950">{box.title}</p>
+                  <p className="mt-0.5 text-xs text-stone-600">{box.sub}</p>
+                </HoverExpandBox>
+              ))}
+            </StackedCardCarousel>
           </div>
         </div>
       )}
@@ -599,37 +612,42 @@ export function DataDashboard({
       )}
 
       {tab === 'Potensi Nagari' && (
-        <div key="tab-potensi" className="animate-fade-slide-up grid gap-6 md:grid-cols-2">
-          {potensiCards.map((item) => {
-            const Icon = item.icon
-            return (
-              <HoverOverlayCard
-                key={item.title}
-                accent={item.accent}
-                detailBadge={item.tag}
-                detailTitle={item.title}
-                detailText={item.detail}
-                detailMetrics={item.metrics}
-                className="min-h-[270px]"
-              >
-                <div className="flex items-start justify-between">
-                  <span className="rounded-full border border-amber-500/40 bg-amber-100 px-3 py-1 text-[11px] font-extrabold uppercase text-amber-900">
-                    {item.tag}
-                  </span>
-                  <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300">
-                    <Icon size={20} />
-                  </span>
-                </div>
-                <h3 className="mt-4 font-serif text-2xl font-bold text-stone-950">
-                  {item.title}
-                </h3>
-                <p className="mt-1 text-xl font-black text-emerald-800">
-                  {item.metric}
-                </p>
-                <p className="mt-2 text-sm text-stone-700">{item.summary}</p>
-              </HoverOverlayCard>
-            )
-          })}
+        <div key="tab-potensi" className="animate-fade-slide-up">
+          <StackedCardCarousel
+            ariaLabel="Potensi Nagari Padang Lua"
+            desktopGridClassName="md:grid-cols-2 md:gap-6"
+          >
+            {potensiCards.map((item) => {
+              const Icon = item.icon
+              return (
+                <HoverOverlayCard
+                  key={item.title}
+                  accent={item.accent}
+                  detailBadge={item.tag}
+                  detailTitle={item.title}
+                  detailText={item.detail}
+                  detailMetrics={item.metrics}
+                  className="min-h-[255px] md:min-h-[270px]"
+                >
+                  <div className="flex items-start justify-between">
+                    <span className="rounded-full border border-amber-500/40 bg-amber-100 px-3 py-1 text-[11px] font-extrabold uppercase text-amber-900">
+                      {item.tag}
+                    </span>
+                    <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300">
+                      <Icon size={20} />
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-serif text-2xl font-bold text-stone-950">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1 text-xl font-black text-emerald-800">
+                    {item.metric}
+                  </p>
+                  <p className="mt-2 text-sm text-stone-700">{item.summary}</p>
+                </HoverOverlayCard>
+              )
+            })}
+          </StackedCardCarousel>
         </div>
       )}
 
@@ -661,29 +679,39 @@ export function DataDashboard({
 
           <div className="grid gap-3 md:grid-cols-2">
             {sdgs.items.map(({ id, nama, skor }, i) => (
-              <HoverExpandBox
-                key={id}
-                detailBadge={`Target SDGs 0${i + 1}`}
-                detailText={
-                  sdgDescriptions[nama] ??
-                  `Capaian saat ini ${skor}% pada indikator pembangunan ${nama}.`
-                }
-              >
-                <div className="mb-2 flex justify-between text-xs font-bold text-stone-900">
-                  <span>
-                    {i + 1}. {nama}
-                  </span>
-                  <span className="text-emerald-800">{skor}%</span>
-                </div>
-                <div className="h-2 rounded-full bg-stone-200">
-                  <div
-                    className="h-2 rounded-full bg-gradient-to-r from-emerald-800 to-amber-500"
-                    style={{ width: `${Math.min(100, Math.max(0, skor))}%` }}
-                  />
-                </div>
-              </HoverExpandBox>
+              <div key={id} className={i >= 3 ? 'hidden sm:block' : ''}>
+                <HoverExpandBox
+                  detailBadge={`Target SDGs 0${i + 1}`}
+                  detailText={
+                    sdgDescriptions[nama] ??
+                    `Capaian saat ini ${skor}% pada indikator pembangunan ${nama}.`
+                  }
+                >
+                  <div className="mb-2 flex justify-between text-xs font-bold text-stone-900">
+                    <span>
+                      {i + 1}. {nama}
+                    </span>
+                    <span className="text-emerald-800">{skor}%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-stone-200">
+                    <div
+                      className="h-2 rounded-full bg-gradient-to-r from-emerald-800 to-amber-500"
+                      style={{ width: `${Math.min(100, Math.max(0, skor))}%` }}
+                    />
+                  </div>
+                </HoverExpandBox>
+              </div>
             ))}
           </div>
+          {sdgs.items.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setTab('SDGs Nagari')}
+              className="mt-3 w-full rounded-xl bg-[#faf7f0] py-2.5 text-center text-xs font-extrabold text-emerald-800 transition hover:bg-amber-100 sm:hidden"
+            >
+              Lihat semua {sdgs.items.length} indikator SDGs →
+            </button>
+          )}
         </div>
       )}
     </div>

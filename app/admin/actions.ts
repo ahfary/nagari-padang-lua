@@ -386,6 +386,7 @@ export async function saveProfileAction(
   const waliNagari = cleanText(formData.get('waliNagari'), 120)
   const fotoWaliNagari = cleanText(formData.get('fotoWaliNagari'), 300)
   const sekretarisNagari = cleanText(formData.get('sekretarisNagari'), 120)
+  const fotoSekretarisNagari = cleanText(formData.get('fotoSekretarisNagari'), 300)
   const ketuaBamus = cleanText(formData.get('ketuaBamus'), 120)
   const fotoKetuaBamus = cleanText(formData.get('fotoKetuaBamus'), 300)
   const sejarahParagraf1 = cleanText(formData.get('sejarahParagraf1'), 1000)
@@ -422,6 +423,7 @@ export async function saveProfileAction(
       waliNagari,
       fotoWaliNagari,
       sekretarisNagari: sekretarisNagari || data.profile.sekretarisNagari,
+      fotoSekretarisNagari,
       ketuaBamus: ketuaBamus || data.profile.ketuaBamus,
       fotoKetuaBamus,
       sejarahParagraf1: sejarahParagraf1 || data.profile.sejarahParagraf1,

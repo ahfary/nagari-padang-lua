@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import { Camera, Expand, X } from 'lucide-react'
 import { Reveal } from '@/components/ui/Reveal'
+import { StackedCardCarousel } from '@/components/ui/StackedCardCarousel'
 
 type GalleryPhoto = {
   id: string
@@ -62,26 +63,34 @@ export function GalleryShowcase() {
   }, [selected])
 
   return (
-    <section className="border-y border-stone-200/80 bg-white py-20">
-      <div className="mx-auto max-w-7xl px-5">
+    <section className="border-y border-stone-200/80 bg-white py-11 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-5">
         <Reveal variant="up">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="section-kicker">
                 <Camera size={14} /> Dokumentasi Visual
               </p>
               <h2 className="section-title">Galeri &amp; Pesona Nagari</h2>
             </div>
-            <p className="text-xs font-bold text-stone-600">
-              Arahkan kursor untuk keterangan · klik foto untuk memperbesar
+            <p className="text-[11px] font-bold text-stone-600 sm:text-xs">
+              <span className="md:hidden">Geser tumpukan foto · ketuk untuk perbesar</span>
+              <span className="hidden md:inline">
+                Arahkan kursor untuk keterangan · klik foto untuk memperbesar
+              </span>
             </p>
           </div>
         </Reveal>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {galleryPhotos.map((photo, idx) => (
-            <Reveal key={photo.id} variant="up" delay={idx * 85}>
+        <Reveal variant="up" delay={70}>
+          <StackedCardCarousel
+            ariaLabel="Galeri Dokumentasi Nagari Padang Lua"
+            desktopGridClassName="md:grid-cols-2 md:gap-5 lg:grid-cols-4"
+            className="mt-6 sm:mt-10"
+          >
+            {galleryPhotos.map((photo) => (
               <button
+                key={photo.id}
                 type="button"
                 onClick={() => setSelected(photo)}
                 className="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-2 border-stone-200 bg-stone-950 text-left shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-800 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
@@ -116,9 +125,9 @@ export function GalleryShowcase() {
                   </div>
                 </div>
               </button>
-            </Reveal>
-          ))}
-        </div>
+            ))}
+          </StackedCardCarousel>
+        </Reveal>
       </div>
 
       {selected && typeof document !== 'undefined'

@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  ChevronDown,
   FileDown,
   Filter,
   Home,
@@ -140,6 +141,8 @@ export default function NagariMap() {
     houses: true,
   })
   const [selected, setSelected] = useState<House | null>(null)
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  const [showAllRows, setShowAllRows] = useState(false)
 
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
@@ -158,6 +161,13 @@ export default function NagariMap() {
       ),
     [jorong, status, query],
   )
+
+  const isFiltering =
+    jorong !== 'Semua Jorong' ||
+    status !== 'Semua Status' ||
+    query.trim().length > 0
+  const visibleRows =
+    showAllRows || isFiltering ? filtered : filtered.slice(0, 6)
 
   // Mount & cleanly dispose Leaflet instance (immune to React 19 StrictMode & Next.js <Activity>)
   useEffect(() => {
@@ -262,15 +272,35 @@ export default function NagariMap() {
   return (
     <div className="space-y-7">
       <div className="grid overflow-hidden rounded-2xl border-2 border-stone-200 bg-white shadow-xl lg:grid-cols-[310px_1fr]">
-        <aside className="z-10 border-b border-stone-200 bg-[#faf7f0] p-5 lg:border-b-0 lg:border-r">
-          <div className="flex items-center gap-2.5 border-b border-stone-200 pb-4">
-            <span className="rounded-lg bg-emerald-950 p-2 text-amber-300">
-              <Filter size={16} />
-            </span>
-            <h2 className="font-serif text-lg font-bold text-stone-950">
-              Filter Data Rumah
-            </h2>
+        <aside className="z-10 border-b border-stone-200 bg-[#faf7f0] p-4 sm:p-5 lg:border-b-0 lg:border-r">
+          <div className="flex items-center justify-between gap-2.5 lg:border-b lg:border-stone-200 lg:pb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-lg bg-emerald-950 p-2 text-amber-300">
+                <Filter size={16} />
+              </span>
+              <div>
+                <h2 className="font-serif text-base font-bold text-stone-950 sm:text-lg">
+                  Filter Data Rumah
+                </h2>
+                <p className="text-[11px] font-semibold text-stone-600 lg:hidden">
+                  {filtered.length} titik ditampilkan · {jorong}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-extrabold text-stone-900 lg:hidden"
+            >
+              {mobileFiltersOpen ? 'Tutup' : 'Atur Filter'}
+              <ChevronDown
+                size={14}
+                className={`transition-transform ${mobileFiltersOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
           </div>
+
+          <div className={mobileFiltersOpen ? 'mt-4 block' : 'hidden lg:block'}>
 
           <label className="mt-5 block text-xs font-extrabold uppercase tracking-wider text-stone-700">
             Jorong
@@ -352,9 +382,10 @@ export default function NagariMap() {
           >
             <FileDown size={15} /> Unduh Peta Resmi PDF
           </a>
+          </div>
         </aside>
 
-        <div className="relative isolate z-0 h-[680px]">
+        <div className="relative isolate z-0 h-[430px] sm:h-[560px] lg:h-[680px]">
           <div ref={containerRef} className="h-full w-full bg-stone-200" />
 
           {selected && (
@@ -445,7 +476,7 @@ export default function NagariMap() {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {filtered.map((house, index) => (
+              {visibleRows.map((house, index) => (
                 <tr
                   key={house.id}
                   tabIndex={0}
@@ -458,29 +489,29 @@ export default function NagariMap() {
                     selected?.id === house.id ? 'bg-amber-100/70' : ''
                   }`}
                 >
-                  <td className="px-5 py-4 font-semibold text-stone-400">
+                  <td className="px-4 py-3.5 font-semibold text-stone-400 sm:px-5 sm:py-4">
                     {String(index + 1).padStart(2, '0')}
                   </td>
-                  <td className="px-5 py-4 font-bold text-stone-950">
+                  <td className="whitespace-nowrap px-4 py-3.5 font-bold text-stone-950 sm:px-5 sm:py-4">
                     {house.name}
                   </td>
-                  <td className="px-5 py-4">
-                    <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold">
+                  <td className="px-4 py-3.5 sm:px-5 sm:py-4">
+                    <span className="inline-block whitespace-nowrap rounded-full bg-stone-100 px-3 py-1 text-xs font-bold">
                       {house.jorong}
                     </span>
                   </td>
-                  <td className="px-5 py-4 text-stone-600">
+                  <td className="whitespace-nowrap px-4 py-3.5 text-stone-600 sm:px-5 sm:py-4">
                     Korong {house.id}, {house.jorong}
                   </td>
-                  <td className="px-5 py-4">
+                  <td className="px-4 py-3.5 sm:px-5 sm:py-4">
                     <span
-                      className="rounded-full px-3 py-1 text-xs font-bold text-white"
+                      className="inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold text-white"
                       style={{ backgroundColor: statusColor(house.status) }}
                     >
                       {house.status}
                     </span>
                   </td>
-                  <td className="px-5 py-4 font-semibold">
+                  <td className="whitespace-nowrap px-4 py-3.5 font-semibold sm:px-5 sm:py-4">
                     {house.aid ? 'Aktif' : 'Tidak'}
                   </td>
                 </tr>
@@ -493,6 +524,23 @@ export default function NagariMap() {
             </div>
           )}
         </div>
+
+        {!isFiltering && filtered.length > 6 && (
+          <div className="flex items-center justify-between border-t border-stone-200 bg-[#faf7f0] px-4 py-3 sm:px-5">
+            <span className="text-xs font-semibold text-stone-600">
+              Menampilkan {visibleRows.length} dari {filtered.length} rumah
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowAllRows((v) => !v)}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-extrabold text-stone-950 transition hover:bg-emerald-950 hover:text-amber-300"
+            >
+              {showAllRows
+                ? 'Ringkas Daftar'
+                : `Tampilkan Semua (${filtered.length})`}
+            </button>
+          </div>
+        )}
 
         {selected && (
           <div className="grid gap-4 border-t-4 border-amber-400 bg-amber-50 p-5 sm:grid-cols-[1fr_auto] sm:items-center">

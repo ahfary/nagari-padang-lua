@@ -60,7 +60,7 @@ export function CitizenUtilities({
   return (
     <>
       {/* Bottom-Left: Citizen Accessibility Widget */}
-      <div className="fixed bottom-5 left-5 z-[1050]">
+      <div className="fixed bottom-3.5 left-3.5 z-[1050] sm:bottom-5 sm:left-5">
         <button
           type="button"
           onClick={() => {
@@ -69,9 +69,9 @@ export function CitizenUtilities({
           }}
           aria-label="Buka menu aksesibilitas warga"
           title="Aksesibilitas Warga"
-          className="grid size-12 place-items-center rounded-full border-2 border-amber-400/80 bg-[#0c0a09] text-amber-300 shadow-xl shadow-black/30 transition hover:scale-105 hover:bg-emerald-800 hover:text-white"
+          className="grid size-10 place-items-center rounded-full border-2 border-amber-400/80 bg-[#0c0a09] text-amber-300 shadow-xl shadow-black/30 transition hover:scale-105 hover:bg-emerald-800 hover:text-white sm:size-12"
         >
-          <Accessibility size={21} />
+          <Accessibility size={18} className="sm:size-[21px]" />
         </button>
 
         {openA11y ? (
@@ -183,7 +183,7 @@ export function CitizenUtilities({
       </div>
 
       {/* Bottom-Right: Emergency 112 Agam + Back-to-Top */}
-      <div className="fixed bottom-5 right-5 z-[1050] flex flex-col items-end gap-2.5">
+      <div className="fixed bottom-3.5 right-3.5 z-[1050] flex flex-col items-end gap-2 sm:bottom-5 sm:right-5 sm:gap-2.5">
         <button
           type="button"
           onClick={() => {
@@ -192,9 +192,9 @@ export function CitizenUtilities({
           }}
           aria-label="Layanan Tanggap Darurat 112 Kabupaten Agam"
           title="Tanggap Darurat 112 Kab. Agam"
-          className="inline-flex items-center gap-1.5 rounded-full border-2 border-amber-300/90 bg-emerald-800 px-4 py-2.5 text-xs font-black tracking-wider text-white shadow-xl shadow-emerald-950/35 transition hover:scale-105 hover:bg-emerald-700"
+          className="inline-flex items-center gap-1.5 rounded-full border-2 border-amber-300/90 bg-emerald-800 px-3 py-2 text-[11px] font-black tracking-wider text-white shadow-xl shadow-emerald-950/35 transition hover:scale-105 hover:bg-emerald-700 sm:px-4 sm:py-2.5 sm:text-xs"
         >
-          <PhoneCall size={15} className="text-amber-300" />
+          <PhoneCall size={14} className="text-amber-300" />
           <span>112</span>
         </button>
 
@@ -204,9 +204,9 @@ export function CitizenUtilities({
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             aria-label="Kembali ke atas halaman"
             title="Kembali ke atas"
-            className="grid size-11 place-items-center rounded-full border border-white/25 bg-[#0c0a09] text-amber-300 shadow-xl transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-emerald-800 hover:text-white"
+            className="grid size-10 place-items-center rounded-full border border-white/25 bg-[#0c0a09] text-amber-300 shadow-xl transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-emerald-800 hover:text-white sm:size-11"
           >
-            <ArrowUp size={18} />
+            <ArrowUp size={16} />
           </button>
         ) : null}
       </div>

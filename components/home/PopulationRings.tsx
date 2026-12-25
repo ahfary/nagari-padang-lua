@@ -74,51 +74,50 @@ export function PopulationRings({
   const circumference = 2 * Math.PI * radius
 
   return (
-    <section className="relative overflow-hidden bg-[#0c0a09] py-20 text-white">
+    <section className="relative overflow-hidden bg-[#0c0a09] py-11 text-white sm:py-20">
       <div className="page-hero-pattern pointer-events-none absolute inset-0 opacity-90" />
       <div className="marawa-rule absolute inset-x-0 top-0 h-1.5" />
 
-      <div className="relative mx-auto max-w-7xl px-5">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-5">
         <Reveal variant="up">
-          <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-4 sm:gap-6">
             <div>
               <p className="section-kicker-dark">
                 <BarChart3 size={14} /> Statistik Kependudukan Nagari
               </p>
-              <h2 className="font-serif text-3xl font-bold text-white sm:text-5xl">
+              <h2 className="font-serif text-2xl font-bold text-white sm:text-4xl lg:text-5xl">
                 Total{' '}
                 <span className="text-amber-300">
                   {totalPenduduk.toLocaleString('id-ID')} Jiwa
                 </span>{' '}
                 Terdata
               </h2>
-              <p className="mt-2 max-w-2xl text-sm text-stone-300">
+              <p className="mt-2 max-w-2xl text-xs leading-5 text-stone-300 sm:text-sm sm:leading-6">
                 Ringkasan proporsi penduduk, kepala keluarga, dan kelayakan
-                hunian di empat jorong Nagari Padang Lua. Arahkan kursor pada
-                tiap ring untuk keterangan.
+                hunian di empat jorong Nagari Padang Lua.
               </p>
             </div>
             <Link
               href="/data"
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-xs font-extrabold text-stone-950 transition hover:bg-amber-300 sm:text-sm"
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-extrabold text-stone-950 transition hover:bg-amber-300 sm:px-5 sm:py-3 sm:text-sm"
             >
-              Jelajahi Infografis Lengkap <ArrowRight size={15} />
+              Infografis Lengkap <ArrowRight size={15} />
             </Link>
           </div>
         </Reveal>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-7 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-5 lg:grid-cols-4">
           {rings.map((ring, idx) => {
             const dashOffset =
               circumference - (Math.min(100, ring.percent) / 100) * circumference
             return (
-              <Reveal key={ring.label} variant="scale" delay={idx * 90}>
+              <Reveal key={ring.label} variant="scale" delay={idx * 80}>
                 <article
                   tabIndex={0}
-                  className="group relative flex h-full flex-col items-center rounded-2xl border border-white/15 bg-white/[0.04] p-6 text-center outline-none transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-400/80 hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="group relative flex h-full flex-col items-center rounded-2xl border border-white/15 bg-white/[0.04] p-3.5 text-center outline-none transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/80 hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-amber-400 sm:p-6"
                 >
-                  <div className="relative grid size-28 place-items-center">
-                    <svg className="-rotate-90 size-28" viewBox="0 0 100 100">
+                  <div className="relative grid size-20 place-items-center sm:size-28">
+                    <svg className="-rotate-90 size-20 sm:size-28" viewBox="0 0 100 100">
                       <circle
                         cx="50"
                         cy="50"
@@ -140,15 +139,15 @@ export function PopulationRings({
                         className="transition-all duration-700"
                       />
                     </svg>
-                    <span className="absolute font-serif text-xl font-black text-white">
+                    <span className="absolute font-serif text-sm font-black text-white sm:text-xl">
                       {ring.value}
                     </span>
                   </div>
 
-                  <h3 className="mt-4 font-serif text-xl font-bold text-white">
+                  <h3 className="mt-2.5 font-serif text-sm font-bold text-white sm:mt-4 sm:text-xl">
                     {ring.label}
                   </h3>
-                  <p className="mt-1 text-xs font-bold text-amber-300">
+                  <p className="mt-0.5 text-[11px] font-bold text-amber-300 sm:mt-1 sm:text-xs">
                     {ring.sub}
                   </p>
 

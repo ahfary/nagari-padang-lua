@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { Award, Info, Landmark, ShieldCheck } from 'lucide-react'
+import { Award, Info, Landmark, ShieldCheck, X } from 'lucide-react'
 
 type WaliNagariFrameProps = {
   name: string
@@ -46,17 +46,19 @@ export function WaliNagariFrame({
         }
       }}
       className={`group relative mx-auto w-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
-        compact ? 'max-w-[290px]' : 'max-w-[350px]'
+        compact
+          ? 'max-w-[235px] sm:max-w-[280px]'
+          : 'max-w-[240px] sm:max-w-[335px]'
       }`}
     >
       {/* Decorative architectural offset backdrop (Marawa Crimson + Gold) */}
       <div
         aria-hidden="true"
-        className="absolute -bottom-3 -right-3 inset-0 rounded-[1.85rem] border border-amber-400/50 bg-gradient-to-br from-emerald-800 via-[#380b12] to-[#0c0a09] transition-transform duration-500 group-hover:translate-x-1 group-hover:translate-y-1"
+        className="absolute -bottom-2 -right-2 inset-0 rounded-[1.5rem] border border-amber-400/50 bg-gradient-to-br from-emerald-800 via-[#380b12] to-[#0c0a09] transition-transform duration-500 group-hover:translate-x-1 group-hover:translate-y-1 sm:-bottom-3 sm:-right-3 sm:rounded-[1.85rem]"
       />
 
       {/* Main Card: Framed Portrait on Top + Nameplate Cleanly Below */}
-      <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-amber-400/75 bg-[#0c0a09] p-3 shadow-2xl shadow-stone-950/30">
+      <div className="relative overflow-hidden rounded-[1.45rem] border-2 border-amber-400/75 bg-[#0c0a09] p-2 shadow-2xl shadow-stone-950/30 sm:rounded-[1.75rem] sm:p-3">
         {/* Top Marawa Tricolor Accent */}
         <div
           className="marawa-rule absolute inset-x-0 top-0 h-1.5"
@@ -156,55 +158,73 @@ export function WaliNagariFrame({
 
           {/* High-Contrast Hover Overlay (100% Opaque, Covers Portrait Cleanly) */}
           <div
-            className={`absolute inset-0 z-30 flex flex-col justify-between bg-[#0c0a09] p-5 text-left text-white transition-all duration-300 ${
+            className={`absolute inset-0 z-30 flex flex-col justify-between overflow-y-auto bg-[#0c0a09] p-3.5 text-left text-white transition-all duration-300 sm:p-5 ${
               pinned
                 ? 'pointer-events-auto translate-y-0 opacity-100'
-                : 'pointer-events-none translate-y-4 opacity-0 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100'
+                : 'pointer-events-none translate-y-4 opacity-0 md:group-hover:pointer-events-auto md:group-hover:translate-y-0 md:group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100'
             }`}
           >
             <div className="marawa-rule absolute inset-x-0 top-0 h-1.5" />
-            <div className="pt-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-amber-400/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-amber-300">
-                <Award size={12} /> {badge}
-              </span>
-              <h4 className="mt-3.5 font-serif text-lg font-bold text-white">
+            <div className="pt-1.5 sm:pt-2">
+              <div className="flex items-start justify-between gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/45 bg-amber-400/15 px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-amber-300 sm:gap-1.5 sm:px-3 sm:py-1 sm:text-[10px]">
+                  <Award size={11} /> {badge}
+                </span>
+                {pinned && (
+                  <button
+                    type="button"
+                    aria-label="Tutup profil singkat"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setPinned(false)
+                    }}
+                    className="grid size-6 shrink-0 place-items-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20 md:hidden"
+                  >
+                    <X size={13} />
+                  </button>
+                )}
+              </div>
+              <h4 className="mt-2.5 font-serif text-base font-bold text-white sm:mt-3.5 sm:text-lg">
                 {name}
               </h4>
-              <p className="mt-0.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+              <p className="mt-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-300 sm:text-[11px]">
                 {title}
               </p>
-              <p className="mt-3.5 border-l-2 border-emerald-700 pl-3 text-xs italic leading-5 text-stone-200">
+              <p className="mt-2.5 border-l-2 border-emerald-700 pl-2.5 text-[11px] italic leading-4 text-stone-200 sm:mt-3.5 sm:pl-3 sm:text-xs sm:leading-5">
                 &ldquo;{quote}&rdquo;
               </p>
             </div>
 
-            <div className="space-y-1.5 border-t border-white/15 pt-3 text-xs">
-              <div className="flex items-center justify-between rounded-lg bg-white/[0.06] px-3 py-2">
+            <div className="mt-2.5 space-y-1.5 border-t border-white/15 pt-2.5 text-[11px] sm:pt-3 sm:text-xs">
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.06] px-2.5 py-1.5 sm:px-3 sm:py-2">
                 <span className="text-stone-300">Mandat</span>
-                <b className="text-amber-300">{mandate}</b>
+                <b className="truncate text-amber-300">{mandate}</b>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-white/[0.06] px-3 py-2">
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.06] px-2.5 py-1.5 sm:px-3 sm:py-2">
                 <span className="inline-flex items-center gap-1 text-stone-300">
-                  <ShieldCheck size={13} className="text-amber-400" /> Wilayah
+                  <ShieldCheck size={12} className="text-amber-400" /> Wilayah
                 </span>
-                <b className="text-white">4 Jorong · Banuhampu</b>
+                <b className="text-white">4 Jorong</b>
               </div>
             </div>
           </div>
         </div>
 
         {/* Name & Official Title Placed Cleanly BELOW the Photo */}
-        <div className="px-3 pb-2 pt-4 text-center">
-          <div className="mx-auto mb-2.5 h-0.5 w-12 rounded-full bg-amber-400" />
-          <p className="font-serif text-lg font-bold leading-snug text-white sm:text-xl">
+        <div className="px-2 pb-1.5 pt-3 text-center sm:px-3 sm:pb-2 sm:pt-4">
+          <div className="mx-auto mb-2 h-0.5 w-10 rounded-full bg-amber-400 sm:mb-2.5 sm:w-12" />
+          <p className="font-serif text-base font-bold leading-snug text-white sm:text-xl">
             {name}
           </p>
-          <p className="mt-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-amber-300">
+          <p className="mt-0.5 truncate text-[10px] font-extrabold uppercase tracking-[0.1em] text-amber-300 sm:mt-1 sm:text-[10.5px]">
             {title}
           </p>
-          <p className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-stone-400 transition group-hover:text-amber-200">
-            <Info size={11} className="text-amber-400" /> Arahkan kursor untuk
-            profil singkat
+          <p className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-stone-400 transition group-hover:text-amber-200 sm:mt-2">
+            <Info size={11} className="text-amber-400" />
+            <span className="md:hidden">Ketuk untuk profil</span>
+            <span className="hidden md:inline">
+              Arahkan kursor untuk profil singkat
+            </span>
           </p>
         </div>
       </div>

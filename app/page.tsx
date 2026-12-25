@@ -26,6 +26,7 @@ import { PopulationRings } from '@/components/home/PopulationRings'
 import { GalleryShowcase } from '@/components/home/GalleryShowcase'
 import { HoverExpandBox, HoverOverlayCard } from '@/components/ui/HoverInfoCard'
 import { Reveal } from '@/components/ui/Reveal'
+import { StackedCardCarousel } from '@/components/ui/StackedCardCarousel'
 import { WaliNagariFrame } from '@/components/ui/WaliNagariFrame'
 
 export default async function HomePage() {
@@ -346,13 +347,13 @@ export default async function HomePage() {
       {/* Live Running Announcement Ticker + WIB Clock */}
       <AnnouncementTicker items={tickerItems} />
 
-      {/* Band 2: KPI Bento Strip with Staggered Entrance */}
-      <section className="mx-auto max-w-7xl px-5 pt-12">
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Band 2: KPI Bento Strip (Compact 2x2 on Mobile, 4-col on Desktop) */}
+      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-5 sm:pt-12">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
           {stats.map((item, idx) => {
             const Icon = item.icon
             return (
-              <Reveal key={item.label} variant="up" delay={idx * 85} immediate>
+              <Reveal key={item.label} variant="up" delay={idx * 75} immediate>
                 <HoverOverlayCard
                   accent={item.accent}
                   detailBadge={item.detailBadge}
@@ -361,20 +362,20 @@ export default async function HomePage() {
                   detailMetrics={item.detailMetrics}
                   detailHref={item.detailHref}
                   detailHrefLabel={item.detailHrefLabel}
-                  className="min-h-[265px]"
+                  className="min-h-[168px] sm:min-h-[260px]"
                 >
-                  <div className="flex items-start justify-between">
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-stone-600">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-stone-600 sm:text-xs">
                       {item.label}
                     </p>
-                    <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300 shadow-sm">
-                      <Icon size={18} />
+                    <span className="rounded-lg bg-emerald-950 p-1.5 text-amber-300 shadow-sm sm:rounded-xl sm:p-2.5">
+                      <Icon size={15} className="sm:size-[18px]" />
                     </span>
                   </div>
-                  <p className="mt-4 text-3xl font-black tracking-tight text-stone-950">
+                  <p className="mt-2.5 text-xl font-black tracking-tight text-stone-950 sm:mt-4 sm:text-3xl">
                     {item.value}
                   </p>
-                  <p className="mt-1.5 text-xs font-semibold text-stone-600">
+                  <p className="mt-1 line-clamp-2 text-[11px] font-semibold text-stone-600 sm:mt-1.5 sm:text-xs">
                     {item.note}
                   </p>
                 </HoverOverlayCard>
@@ -384,10 +385,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Band 3: Sambutan Wali Nagari + Bingkai Foto + Jajaran Aparatur Nagari */}
-      <section className="mt-16 border-y border-stone-200/80 bg-white py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl px-5">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+      {/* Band 3: Sambutan Wali Nagari + Bingkai Foto + Bamus & Aparatur */}
+      <section className="mt-7 border-y border-stone-200/80 bg-white py-8 sm:mt-16 sm:py-20 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-5">
+          <div className="grid items-center gap-6 sm:gap-12 lg:grid-cols-12 lg:gap-16">
             <Reveal variant="right" className="lg:col-span-5">
               <WaliNagariFrame
                 name={profile.waliNagari}
@@ -398,37 +399,37 @@ export default async function HomePage() {
             </Reveal>
 
             <Reveal variant="left" delay={110} className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-50 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-amber-900">
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-amber-900 sm:px-3.5 sm:py-1.5 sm:text-[11px]">
                 <Landmark size={13} className="text-emerald-800" /> Sambutan
                 Wali Nagari
               </div>
 
-              <h2 className="mt-5 font-serif text-3xl font-bold leading-[1.12] tracking-tight text-stone-950 sm:text-5xl">
+              <h2 className="mt-3.5 font-serif text-2xl font-bold leading-[1.15] tracking-tight text-stone-950 sm:mt-5 sm:text-4xl lg:text-5xl">
                 {profile.sambutanJudul}
               </h2>
 
-              <div className="relative mt-7 rounded-2xl border border-stone-200 bg-[#faf7f0] p-6 sm:p-8">
+              <div className="relative mt-4 rounded-2xl border border-stone-200 bg-[#faf7f0] p-4 sm:mt-7 sm:p-8">
                 <div className="marawa-vertical absolute inset-y-4 left-0 w-1.5 rounded-r-full" />
-                <Quote size={26} className="mb-3 text-emerald-800/35" />
-                <p className="text-base leading-8 text-stone-700 sm:text-[17px]">
+                <Quote size={20} className="mb-2 text-emerald-800/35 sm:mb-3 sm:size-[26px]" />
+                <p className="text-sm leading-7 text-stone-700 sm:text-[17px] sm:leading-8">
                   {profile.sambutanTeks}
                 </p>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 pt-6">
-                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-800">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4 sm:mt-8 sm:gap-4 sm:pt-6">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-emerald-800 sm:text-xs">
                   Pemerintah {profile.namaNagari} · {profile.kecamatan}
                 </p>
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-2.5 sm:gap-3">
                   <Link
                     href="/profil"
-                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-950 px-5 py-3 text-xs font-extrabold text-amber-300 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-800 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-950 px-4 py-2.5 text-xs font-extrabold text-amber-300 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-800 hover:text-white sm:px-5 sm:py-3"
                   >
-                    Profil &amp; Struktur <ArrowRight size={15} />
+                    Profil &amp; Struktur <ArrowRight size={14} />
                   </Link>
                   <Link
                     href="/layanan"
-                    className="inline-flex items-center gap-2 rounded-xl border-2 border-stone-900 bg-white px-5 py-3 text-xs font-extrabold text-stone-950 transition hover:-translate-y-0.5 hover:bg-stone-950 hover:text-amber-300"
+                    className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stone-900 bg-white px-4 py-2.5 text-xs font-extrabold text-stone-950 transition hover:-translate-y-0.5 hover:bg-stone-950 hover:text-amber-300 sm:px-5 sm:py-3"
                   >
                     Layanan Warga
                   </Link>
@@ -438,26 +439,31 @@ export default async function HomePage() {
           </div>
 
           {/* Ketua Bamus + Jajaran Aparatur & Perangkat Nagari */}
-          <Reveal variant="up" delay={140} className="mt-16">
-            <div className="rounded-3xl border border-stone-200 bg-[#faf7f0] p-6 sm:p-8 lg:p-10">
-              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <Reveal variant="up" delay={120} className="mt-10 sm:mt-16">
+            <div className="rounded-2xl border border-stone-200 bg-[#faf7f0] p-4 sm:rounded-3xl sm:p-8 lg:p-10">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-8">
                 <div>
                   <p className="section-kicker mb-1">
                     <ShieldCheck size={14} /> Bamus &amp; Perangkat Nagari
                   </p>
-                  <h3 className="font-serif text-2xl font-bold text-stone-950 sm:text-3xl">
-                    Pimpinan Bamus &amp; Jajaran Aparatur Nagari
+                  <h3 className="font-serif text-xl font-bold text-stone-950 sm:text-3xl">
+                    Pimpinan Bamus &amp; Aparatur Nagari
                   </h3>
                 </div>
-                <Link
-                  href="/profil"
-                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800 hover:underline"
-                >
-                  Struktur lengkap <ArrowRight size={14} />
-                </Link>
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] font-bold text-stone-500 md:hidden">
+                    Geser tumpukan kartu
+                  </span>
+                  <Link
+                    href="/profil"
+                    className="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-800 hover:underline"
+                  >
+                    Struktur lengkap <ArrowRight size={13} />
+                  </Link>
+                </div>
               </div>
 
-              <div className="grid items-center gap-8 lg:grid-cols-12">
+              <div className="grid items-center gap-6 sm:gap-8 lg:grid-cols-12">
                 {/* Ketua Bamus Portrait Frame (Name Cleanly Below Photo) */}
                 <div className="lg:col-span-4">
                   <WaliNagariFrame
@@ -472,8 +478,12 @@ export default async function HomePage() {
                   />
                 </div>
 
-                {/* Sekretaris Nagari + 4 Kepala Jorong */}
-                <div className="grid gap-3.5 sm:grid-cols-2 lg:col-span-8">
+                {/* Sekretaris Nagari + 4 Kepala Jorong (Stacked Card Carousel on Mobile) */}
+                <StackedCardCarousel
+                  ariaLabel="Jajaran Aparatur Nagari Padang Lua"
+                  desktopGridClassName="md:grid-cols-2 md:gap-3.5"
+                  className="lg:col-span-8"
+                >
                   {aparaturList.map((person) => {
                     const initials = person.name
                       .split(/\s+/)
@@ -486,19 +496,20 @@ export default async function HomePage() {
                         key={`${person.role}-${person.name}`}
                         detailBadge={person.role}
                         detailText={person.note}
+                        className="h-full"
                       >
-                        <div className="flex items-center gap-3.5">
-                          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-950 font-serif text-sm font-black text-amber-300 ring-1 ring-amber-400/35 transition group-hover:bg-emerald-800 group-hover:text-white">
-                            {initials || <Award size={16} />}
+                        <div className="flex items-center gap-3">
+                          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-950 font-serif text-xs font-black text-amber-300 ring-1 ring-amber-400/35 transition group-hover:bg-emerald-800 group-hover:text-white sm:size-11 sm:text-sm">
+                            {initials || <Award size={15} />}
                           </span>
                           <div className="min-w-0">
-                            <span className="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-900">
+                            <span className="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-amber-900 sm:text-[10px]">
                               {person.badge}
                             </span>
-                            <p className="mt-1 truncate font-serif text-base font-bold text-stone-950">
+                            <p className="mt-0.5 truncate font-serif text-sm font-bold text-stone-950 sm:mt-1 sm:text-base">
                               {person.name}
                             </p>
-                            <p className="truncate text-xs font-semibold text-stone-600">
+                            <p className="truncate text-[11px] font-semibold text-stone-600 sm:text-xs">
                               {person.role}
                             </p>
                           </div>
@@ -506,37 +517,45 @@ export default async function HomePage() {
                       </HoverExpandBox>
                     )
                   })}
-                </div>
+                </StackedCardCarousel>
               </div>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* Band 4: Layanan Cepat Satu Pintu */}
-      <section className="py-20">
-        <div className="mx-auto max-w-7xl px-5">
+      {/* Band 4: Layanan Cepat Satu Pintu (Horizontal Swipe Rail on Mobile) */}
+      <section className="py-8 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-5">
           <Reveal variant="up">
-            <div className="flex flex-wrap items-end justify-between gap-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="section-kicker">Akses Digital Nagari</p>
                 <h2 className="section-title">
-                  Layanan &amp; Data dalam Satu Pintu.
+                  Layanan &amp; Data Satu Pintu.
                 </h2>
               </div>
-              <p className="max-w-md text-sm text-stone-600">
-                Arahkan kursor pada tiap kotak layanan untuk melihat rincian
-                manfaat, estimasi waktu, dan akses langsung.
+              <p className="text-[11px] font-bold text-stone-600 sm:text-sm sm:font-normal">
+                <span className="md:hidden">Geser tumpukan layanan · ketuk detail</span>
+                <span className="hidden md:inline">
+                  Arahkan kursor pada tiap kotak layanan untuk rincian dan akses
+                  langsung.
+                </span>
               </p>
             </div>
           </Reveal>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {quickServices.map((service, idx) => {
-              const Icon = service.icon
-              return (
-                <Reveal key={service.title} variant="up" delay={idx * 85}>
+          <Reveal variant="up" delay={70}>
+            <StackedCardCarousel
+              ariaLabel="Layanan dan Data Satu Pintu"
+              desktopGridClassName="md:grid-cols-2 md:gap-5 lg:grid-cols-4"
+              className="mt-6 sm:mt-10"
+            >
+              {quickServices.map((service) => {
+                const Icon = service.icon
+                return (
                   <HoverOverlayCard
+                    key={service.title}
                     accent={service.accent}
                     detailBadge={service.detailBadge}
                     detailTitle={service.title}
@@ -544,22 +563,22 @@ export default async function HomePage() {
                     detailMetrics={service.detailMetrics}
                     detailHref={service.href}
                     detailHrefLabel={`Buka ${service.title}`}
-                    className="min-h-[270px]"
+                    className="min-h-[260px] md:min-h-[270px]"
                   >
-                    <span className="inline-flex rounded-xl bg-emerald-800 p-3 text-white shadow-md shadow-emerald-950/15">
-                      <Icon size={22} />
+                    <span className="inline-flex rounded-xl bg-emerald-800 p-2.5 text-white shadow-md shadow-emerald-950/15 sm:p-3">
+                      <Icon size={20} />
                     </span>
-                    <h3 className="mt-5 font-serif text-xl font-bold text-stone-950">
+                    <h3 className="mt-4 font-serif text-lg font-bold text-stone-950 sm:mt-5 sm:text-xl">
                       {service.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-6 text-stone-600">
+                    <p className="mt-1.5 text-xs leading-5 text-stone-600 sm:mt-2 sm:text-sm sm:leading-6">
                       {service.desc}
                     </p>
                   </HoverOverlayCard>
-                </Reveal>
-              )
-            })}
-          </div>
+                )
+              })}
+            </StackedCardCarousel>
+          </Reveal>
         </div>
       </section>
 
@@ -577,32 +596,42 @@ export default async function HomePage() {
       {/* Band 6: Galeri Dokumentasi Nagari (Interactive Lightbox) */}
       <GalleryShowcase />
 
-      {/* Band 7: Potensi Unggulan & 4 Jorong */}
-      <section className="py-20">
-        <div className="mx-auto max-w-7xl px-5">
+      {/* Band 7: Potensi Unggulan (Horizontal Swipe Rail on Mobile) */}
+      <section className="py-8 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-5">
           <Reveal variant="up">
-            <div className="flex flex-wrap items-end justify-between gap-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="section-kicker">Potensi Unggulan</p>
                 <h2 className="section-title">
                   Dari nagari, untuk masa depan.
                 </h2>
               </div>
-              <Link
-                href="/data"
-                className="inline-flex items-center gap-2 rounded-xl border-2 border-stone-950 bg-white px-5 py-2.5 text-sm font-extrabold text-stone-950 transition hover:bg-stone-950 hover:text-amber-300"
-              >
-                Lihat semua data potensi <ArrowRight size={16} />
-              </Link>
+              <div className="flex items-center gap-3">
+                <span className="text-[11px] font-bold text-stone-500 md:hidden">
+                  Geser tumpukan kartu
+                </span>
+                <Link
+                  href="/data"
+                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stone-950 bg-white px-4 py-2 text-xs font-extrabold text-stone-950 transition hover:bg-stone-950 hover:text-amber-300 sm:px-5 sm:py-2.5 sm:text-sm"
+                >
+                  Data potensi <ArrowRight size={15} />
+                </Link>
+              </div>
             </div>
           </Reveal>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {potentials.map((item, idx) => {
-              const Icon = item.icon
-              return (
-                <Reveal key={item.title} variant="up" delay={idx * 95}>
+          <Reveal variant="up" delay={70}>
+            <StackedCardCarousel
+              ariaLabel="Potensi Unggulan Nagari Padang Lua"
+              desktopGridClassName="md:grid-cols-3 md:gap-6"
+              className="mt-6 sm:mt-10"
+            >
+              {potentials.map((item) => {
+                const Icon = item.icon
+                return (
                   <HoverOverlayCard
+                    key={item.title}
                     accent={item.accent}
                     detailBadge={item.detailBadge}
                     detailTitle={item.title}
@@ -610,111 +639,119 @@ export default async function HomePage() {
                     detailMetrics={item.detailMetrics}
                     detailHref={item.detailHref}
                     detailHrefLabel={item.detailHrefLabel}
-                    className="min-h-[295px]"
+                    className="min-h-[250px] md:min-h-[295px]"
                   >
-                    <span className="inline-block rounded-full border border-amber-500/40 bg-amber-100 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
+                    <span className="inline-block rounded-full border border-amber-500/40 bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-900 sm:px-3 sm:py-1 sm:text-[11px]">
                       {item.tag}
                     </span>
-                    <div className="mt-6 inline-flex rounded-2xl bg-emerald-950 p-3.5 text-amber-300">
-                      <Icon size={28} />
+                    <div className="mt-4 inline-flex rounded-xl bg-emerald-950 p-2.5 text-amber-300 sm:mt-6 sm:rounded-2xl sm:p-3.5">
+                      <Icon size={22} className="sm:size-[28px]" />
                     </div>
-                    <h3 className="mt-5 font-serif text-2xl font-bold text-stone-950">
+                    <h3 className="mt-3.5 font-serif text-xl font-bold text-stone-950 sm:mt-5 sm:text-2xl">
                       {item.title}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-7 text-stone-700">
+                    <p className="mt-1.5 text-xs leading-6 text-stone-700 sm:mt-2.5 sm:text-sm sm:leading-7">
                       {item.desc}
                     </p>
                   </HoverOverlayCard>
-                </Reveal>
-              )
-            })}
-          </div>
+                )
+              })}
+            </StackedCardCarousel>
+          </Reveal>
         </div>
       </section>
 
-      {/* Band 8: Kabar Terbaru & Transparansi APBNagari (Bright White Band Clearly Contrasting with Full-Width Dark Footer) */}
-      <section className="border-t border-stone-200/80 bg-white py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl px-5">
+      {/* Band 8: Kabar Terbaru & Transparansi APBNagari */}
+      <section className="border-t border-stone-200/80 bg-white py-9 sm:py-20 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-5">
           <Reveal variant="up">
-            <div className="flex flex-wrap items-end justify-between gap-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="section-kicker">Informasi Publik Terkini</p>
                 <h2 className="section-title">
                   Kabar Nagari &amp; Transparansi
                 </h2>
               </div>
-              <Link
-                href="/berita"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:bg-emerald-700"
-              >
-                Semua Berita &amp; APBNagari <ArrowRight size={16} />
-              </Link>
+              <div className="flex items-center gap-3">
+                <span className="text-[11px] font-bold text-stone-500 md:hidden">
+                  Geser tumpukan berita
+                </span>
+                <Link
+                  href="/berita"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:bg-emerald-700 sm:px-5 sm:py-3 sm:text-sm"
+                >
+                  Semua Berita <ArrowRight size={15} />
+                </Link>
+              </div>
             </div>
           </Reveal>
 
-          <div className="mt-10 grid gap-6 lg:grid-cols-12">
-            {/* 3 Bright Editorial News Cards */}
-            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
-              {latestNews.map((doc, idx) => (
-                <Reveal key={doc.id} variant="up" delay={idx * 90}>
-                  <Link
-                    href="/berita"
-                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 border-t-4 border-t-emerald-800 bg-[#faf7f0] shadow-md shadow-stone-950/5 transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-800 hover:bg-white hover:shadow-2xl"
-                  >
-                    {doc.gambar?.url ? (
-                      <div className="relative h-44 overflow-hidden">
-                        <Image
-                          src={doc.gambar.url}
-                          alt={doc.gambar.alt || doc.judul}
-                          fill
-                          unoptimized
-                          sizes="(max-width:768px) 100vw, 25vw"
-                          className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <span className="absolute left-3 top-3 rounded-full bg-emerald-950/90 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
-                          {doc.kategori}
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="relative grid h-44 place-items-center bg-gradient-to-br from-emerald-950 via-[#2a1216] to-emerald-800 text-amber-300">
-                        <Newspaper size={36} />
-                        <span className="absolute left-3 top-3 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-stone-950">
-                          {doc.kategori}
-                        </span>
-                      </div>
-                    )}
-                    <div className="flex flex-1 flex-col justify-between p-5">
-                      <div>
-                        <p className="inline-flex items-center gap-1.5 text-[11px] font-bold text-stone-500">
-                          <CalendarDays
-                            size={12}
-                            className="text-emerald-800"
-                          />
-                          {doc.tanggalPublikasi}
-                        </p>
-                        <h3 className="mt-2 font-serif text-lg font-bold leading-snug text-stone-950 transition group-hover:text-emerald-800">
-                          {doc.judul}
-                        </h3>
-                        <p className="mt-2 line-clamp-3 text-xs leading-6 text-stone-600">
-                          {doc.ringkasan}
-                        </p>
-                      </div>
-                      <span className="mt-4 inline-flex items-center gap-1 text-xs font-extrabold text-emerald-800">
-                        Baca selengkapnya{' '}
-                        <ArrowRight
-                          size={13}
-                          className="transition-transform group-hover:translate-x-1"
-                        />
+          <div className="mt-6 grid gap-6 sm:mt-10 lg:grid-cols-12">
+            {/* 3 Bright Editorial News Cards (Stacked Card Carousel on Mobile) */}
+            <StackedCardCarousel
+              ariaLabel="Kabar terbaru Nagari Padang Lua"
+              desktopGridClassName="md:grid-cols-2 md:gap-5 lg:grid-cols-3"
+              className="lg:col-span-8"
+            >
+              {latestNews.map((doc) => (
+                <Link
+                  key={doc.id}
+                  href="/berita"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 border-t-4 border-t-emerald-800 bg-[#faf7f0] shadow-md shadow-stone-950/5 transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-800 hover:bg-white hover:shadow-2xl"
+                >
+                  {doc.gambar?.url ? (
+                    <div className="relative h-40 overflow-hidden sm:h-44">
+                      <Image
+                        src={doc.gambar.url}
+                        alt={doc.gambar.alt || doc.judul}
+                        fill
+                        unoptimized
+                        sizes="(max-width:768px) 85vw, 25vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <span className="absolute left-3 top-3 rounded-full bg-emerald-950/90 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                        {doc.kategori}
                       </span>
                     </div>
-                  </Link>
-                </Reveal>
+                  ) : (
+                    <div className="relative grid h-40 place-items-center bg-gradient-to-br from-emerald-950 via-[#2a1216] to-emerald-800 text-amber-300 sm:h-44">
+                      <Newspaper size={32} />
+                      <span className="absolute left-3 top-3 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-stone-950">
+                        {doc.kategori}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                    <div>
+                      <p className="inline-flex items-center gap-1.5 text-[11px] font-bold text-stone-500">
+                        <CalendarDays
+                          size={12}
+                          className="text-emerald-800"
+                        />
+                        {doc.tanggalPublikasi}
+                      </p>
+                      <h3 className="mt-1.5 line-clamp-2 font-serif text-base font-bold leading-snug text-stone-950 transition group-hover:text-emerald-800 sm:mt-2 sm:line-clamp-none sm:text-lg">
+                        {doc.judul}
+                      </h3>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-stone-600 sm:mt-2 sm:line-clamp-3 sm:leading-6">
+                        {doc.ringkasan}
+                      </p>
+                    </div>
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold text-emerald-800 sm:mt-4">
+                      Baca selengkapnya{' '}
+                      <ArrowRight
+                        size={13}
+                        className="transition-transform group-hover:translate-x-1"
+                      />
+                    </span>
+                  </div>
+                </Link>
               ))}
-            </div>
+            </StackedCardCarousel>
 
             {/* Marawa Crimson APBNagari Spotlight Card */}
-            <Reveal variant="left" delay={180} className="lg:col-span-4">
-              <aside className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-emerald-800/40 bg-gradient-to-br from-[#9f1223] via-[#5e0d18] to-[#1a090b] p-7 text-white shadow-xl">
+            <Reveal variant="left" delay={140} className="lg:col-span-4">
+              <aside className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-emerald-800/40 bg-gradient-to-br from-[#9f1223] via-[#5e0d18] to-[#1a090b] p-5 text-white shadow-xl sm:rounded-3xl sm:p-7">
                 <div className="marawa-rule absolute inset-x-0 top-0 h-1.5" />
                 <div>
                   <div className="flex items-center justify-between">

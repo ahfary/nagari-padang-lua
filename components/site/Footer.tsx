@@ -22,41 +22,41 @@ export async function Footer() {
 
       {/* Full-Width Upper Civic Service Strip */}
       <div className="border-b border-white/10 bg-[#1c1314]/80">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-5 py-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-5 sm:py-8">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-amber-300">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-amber-300 sm:text-[11px]">
               Pelayanan Cepat, Terbuka &amp; Tanpa Pungutan
             </p>
-            <h2 className="mt-1 font-serif text-2xl font-bold text-white sm:text-3xl">
+            <h2 className="mt-1 font-serif text-xl font-bold text-white sm:text-3xl">
               Urus surat keterangan atau sampaikan aspirasi warga secara daring.
             </h2>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2.5 sm:gap-3">
             <Link
               href="/layanan"
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-xs font-extrabold text-stone-950 shadow-lg shadow-amber-500/20 transition hover:-translate-y-0.5 hover:bg-amber-300 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-extrabold text-stone-950 shadow-lg shadow-amber-500/20 transition hover:-translate-y-0.5 hover:bg-amber-300 sm:px-5 sm:py-3 sm:text-sm"
             >
-              Ajukan Surat Online <ArrowRight size={16} />
+              Ajukan Surat <ArrowRight size={15} />
             </Link>
             <Link
               href="/layanan#aspirasi-warga"
-              className="inline-flex items-center gap-2 rounded-xl border border-amber-400/50 bg-emerald-800/80 px-5 py-3 text-xs font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-emerald-700 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/50 bg-emerald-800/80 px-4 py-2.5 text-xs font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-emerald-700 sm:px-5 sm:py-3 sm:text-sm"
             >
-              <MessageSquarePlus size={15} className="text-amber-300" />
-              Aspirasi Warga
+              <MessageSquarePlus size={14} className="text-amber-300" />
+              Aspirasi
             </Link>
             <Link
               href="/peta"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 py-3 text-xs font-extrabold text-white transition hover:-translate-y-0.5 hover:border-amber-300 hover:bg-white/10 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/5 px-4 py-2.5 text-xs font-extrabold text-white transition hover:-translate-y-0.5 hover:border-amber-300 hover:bg-white/10 sm:px-5 sm:py-3 sm:text-sm"
             >
-              <MapPinned size={15} className="text-amber-300" /> WebGIS
+              <MapPinned size={14} className="text-amber-300" /> WebGIS
             </Link>
           </div>
         </div>
       </div>
 
       {/* Full-Width Main Footer Grid */}
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-2 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-7xl gap-7 px-4 py-9 sm:gap-10 sm:px-5 sm:py-14 md:grid-cols-2 lg:grid-cols-12">
         {/* Column 1: Brand Identity */}
         <div className="lg:col-span-4">
           <div className="inline-flex items-center gap-3.5">
@@ -97,10 +97,10 @@ export async function Footer() {
 
         {/* Column 2: Navigasi */}
         <div className="lg:col-span-2">
-          <h4 className="mb-4 text-xs font-extrabold uppercase tracking-[0.18em] text-amber-300">
+          <h4 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-amber-300 sm:mb-4">
             Navigasi Portal
           </h4>
-          <div className="grid gap-3 text-sm font-semibold text-stone-200">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs font-semibold text-stone-200 sm:text-sm lg:grid-cols-1 lg:gap-3">
             {[
               ['Beranda', '/'],
               ['Profil Nagari', '/profil'],

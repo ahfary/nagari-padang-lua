@@ -93,6 +93,7 @@ function createSeedData(): NagariCmsData {
       waliNagari: 'H. Yusrizal, S.Ag.',
       fotoWaliNagari: '',
       sekretarisNagari: 'Rina Fitriani, S.AP.',
+      fotoSekretarisNagari: '',
       ketuaBamus: 'H. Masril Dt. Rajo',
       fotoKetuaBamus: '',
       sejarahParagraf1:

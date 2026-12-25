@@ -8,6 +8,7 @@ import {
 import { MapLoader } from '@/components/map/MapLoader'
 import { HoverOverlayCard } from '@/components/ui/HoverInfoCard'
 import { Reveal } from '@/components/ui/Reveal'
+import { StackedCardCarousel } from '@/components/ui/StackedCardCarousel'
 
 const mapLegendCards = [
   {
@@ -86,55 +87,62 @@ export default function MapPage() {
         </div>
       </section>
 
-      <section className="page-shell space-y-10">
-        {/* 4 Interactive Legend & Methodology Cards */}
+      <section className="page-shell space-y-7 sm:space-y-10">
+        {/* 4 Interactive Legend & Methodology Cards (Horizontal Swipe Rail on Mobile) */}
         <div>
           <Reveal variant="up">
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2 sm:mb-5">
               <div>
                 <p className="section-kicker">Panduan Indikator WebGIS</p>
-                <h2 className="font-serif text-2xl font-bold text-stone-950 sm:text-3xl">
-                  Memahami Kategori Kelayakan Hunian
+                <h2 className="font-serif text-xl font-bold text-stone-950 sm:text-3xl">
+                  Kategori Kelayakan Hunian
                 </h2>
               </div>
-              <p className="text-xs font-bold text-stone-600">
-                Arahkan kursor pada kotak untuk penjelasan kriteria
+              <p className="text-[11px] font-bold text-stone-600 sm:text-xs">
+                <span className="md:hidden">Geser tumpukan panduan · ketuk detail</span>
+                <span className="hidden md:inline">
+                  Arahkan kursor pada kotak untuk penjelasan kriteria
+                </span>
               </p>
             </div>
           </Reveal>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {mapLegendCards.map((item, idx) => {
-              const Icon = item.icon
-              return (
-                <Reveal key={item.title} variant="up" delay={idx * 85}>
+          <Reveal variant="up" delay={70}>
+            <StackedCardCarousel
+              ariaLabel="Panduan Indikator WebGIS"
+              desktopGridClassName="md:grid-cols-2 md:gap-4 lg:grid-cols-4"
+            >
+              {mapLegendCards.map((item) => {
+                const Icon = item.icon
+                return (
                   <HoverOverlayCard
+                    key={item.title}
                     accent={item.accent}
                     detailBadge={item.badge}
                     detailTitle={item.title}
                     detailText={item.detail}
                     detailMetrics={item.metrics}
-                    className="min-h-[255px]"
+                    className="min-h-[210px] md:min-h-[255px]"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300">
-                        <Icon size={18} />
+                      <span className="rounded-xl bg-emerald-950 p-2 text-amber-300 sm:p-2.5">
+                        <Icon size={17} />
                       </span>
                       <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-amber-900">
                         {item.badge}
                       </span>
                     </div>
-                    <h3 className="mt-4 font-serif text-lg font-bold text-stone-950">
+                    <h3 className="mt-3 font-serif text-base font-bold text-stone-950 sm:mt-4 sm:text-lg">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-5 text-stone-600">
+                    <p className="mt-1 text-xs leading-5 text-stone-600 sm:mt-1.5">
                       {item.summary}
                     </p>
                   </HoverOverlayCard>
-                </Reveal>
-              )
-            })}
-          </div>
+                )
+              })}
+            </StackedCardCarousel>
+          </Reveal>
         </div>
 
         <Reveal variant="scale">

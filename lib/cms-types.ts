@@ -57,6 +57,7 @@ export type NagariProfile = {
   waliNagari: string
   fotoWaliNagari?: string
   sekretarisNagari: string
+  fotoSekretarisNagari?: string
   ketuaBamus: string
   fotoKetuaBamus?: string
   sejarahParagraf1: string

@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import {
   BriefcaseBusiness,
   CheckCircle2,
@@ -19,6 +19,7 @@ import {
 } from '@/app/layanan/actions'
 import { HoverExpandBox, HoverOverlayCard } from '@/components/ui/HoverInfoCard'
 import { Reveal } from '@/components/ui/Reveal'
+import { StackedCardCarousel } from '@/components/ui/StackedCardCarousel'
 
 const initial: ServiceResult = { ok: false, message: '' }
 
@@ -103,6 +104,23 @@ const processSteps = [
 
 export function ServiceForms() {
   const [selectedLetter, setSelectedLetter] = useState('')
+  const [mobileView, setMobileView] = useState<'ajukan' | 'lacak' | 'aspirasi'>(
+    'ajukan',
+  )
+
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === '#aspirasi-warga') {
+        setMobileView('aspirasi')
+      }
+    }
+    const raf = window.requestAnimationFrame(syncHash)
+    window.addEventListener('hashchange', syncHash)
+    return () => {
+      window.cancelAnimationFrame(raf)
+      window.removeEventListener('hashchange', syncHash)
+    }
+  }, [])
   const [submitState, submitAction, submitPending] = useActionState(
     submitApplication,
     initial,
@@ -120,28 +138,35 @@ export function ServiceForms() {
     'mt-2 w-full rounded-xl border-2 border-stone-300 bg-white px-4 py-3 text-sm font-medium text-stone-950 outline-none transition focus:border-emerald-800 focus:ring-2 focus:ring-amber-200'
 
   return (
-    <div className="space-y-12">
-      {/* 4 Interactive Letter Guide Boxes */}
+    <div className="space-y-8 sm:space-y-12">
+      {/* 4 Interactive Letter Guide Boxes (Horizontal Swipe Rail on Mobile) */}
       <section>
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2 sm:mb-6">
           <div>
             <p className="section-kicker">Panduan Layanan</p>
-            <h2 className="font-serif text-3xl font-bold text-stone-950">
+            <h2 className="font-serif text-2xl font-bold text-stone-950 sm:text-3xl">
               Jenis Surat yang Tersedia
             </h2>
           </div>
-          <p className="text-xs font-bold text-stone-600">
-            Arahkan kursor untuk melihat syarat &amp; klik kartu untuk memilih
+          <p className="text-[11px] font-bold text-stone-600 sm:text-xs">
+            <span className="md:hidden">Geser tumpukan kartu · ketuk untuk pilih</span>
+            <span className="hidden md:inline">
+              Arahkan kursor untuk syarat &amp; klik kartu untuk memilih
+            </span>
           </p>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {letterGuides.map((item, idx) => {
-            const Icon = item.icon
-            const isPicked = selectedLetter === item.type
-            return (
-              <Reveal key={item.type} variant="up" delay={idx * 80} immediate>
+        <Reveal variant="up" immediate>
+          <StackedCardCarousel
+            ariaLabel="Jenis Surat yang Tersedia"
+            desktopGridClassName="md:grid-cols-2 md:gap-5 lg:grid-cols-4"
+          >
+            {letterGuides.map((item) => {
+              const Icon = item.icon
+              const isPicked = selectedLetter === item.type
+              return (
                 <HoverOverlayCard
+                  key={item.type}
                   accent={item.accent}
                   detailBadge={item.badge}
                   detailTitle={item.type}
@@ -153,18 +178,19 @@ export function ServiceForms() {
                       : 'Pilih Jenis Surat Ini',
                     onClick: () => {
                       setSelectedLetter(item.type)
+                      setMobileView('ajukan')
                       document
                         .getElementById('form-pengajuan-surat')
                         ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                     },
                   }}
-                  className={`min-h-[265px] ${
+                  className={`min-h-[230px] md:min-h-[265px] ${
                     isPicked ? 'ring-2 ring-emerald-800' : ''
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="rounded-xl bg-emerald-950 p-2.5 text-amber-300">
-                      <Icon size={19} />
+                    <span className="rounded-xl bg-emerald-950 p-2 text-amber-300 sm:p-2.5">
+                      <Icon size={18} />
                     </span>
                     {isPicked ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white">
@@ -172,18 +198,48 @@ export function ServiceForms() {
                       </span>
                     ) : null}
                   </div>
-                  <h3 className="mt-4 font-serif text-xl font-bold text-stone-950">
+                  <h3 className="mt-3.5 font-serif text-lg font-bold text-stone-950 sm:mt-4 sm:text-xl">
                     {item.type}
                   </h3>
-                  <p className="mt-2 text-xs leading-5 text-stone-600">
+                  <p className="mt-1.5 text-xs leading-5 text-stone-600 sm:mt-2">
                     {item.short}
                   </p>
                 </HoverOverlayCard>
-              </Reveal>
-            )
-          })}
-        </div>
+              )
+            })}
+          </StackedCardCarousel>
+        </Reveal>
       </section>
+
+      {/* Mobile Quick Switcher (Avoids Scrolling Past All 3 Forms on Phones!) */}
+      <div
+        role="tablist"
+        aria-label="Pilih formulir layanan"
+        className="grid grid-cols-3 gap-1.5 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-sm lg:hidden"
+      >
+        {(
+          [
+            ['ajukan', 'Ajukan Surat'],
+            ['lacak', 'Lacak Tiket'],
+            ['aspirasi', 'Aspirasi'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={mobileView === id}
+            type="button"
+            onClick={() => setMobileView(id)}
+            className={`rounded-xl px-2 py-2.5 text-xs font-extrabold transition ${
+              mobileView === id
+                ? 'bg-emerald-950 text-amber-300 shadow-sm'
+                : 'text-stone-700 hover:bg-[#faf7f0]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
       {/* Main Submission & Tracking Grid */}
       <Reveal variant="up">
@@ -193,7 +249,9 @@ export function ServiceForms() {
         >
         <form
           action={submitAction}
-          className="panel border-t-4 border-t-emerald-800 p-6 sm:p-8"
+          className={`panel border-t-4 border-t-emerald-800 p-5 sm:p-8 ${
+            mobileView === 'ajukan' ? 'block' : 'hidden lg:block'
+          }`}
         >
           <p className="section-kicker">Pengajuan Daring</p>
           <h2 className="font-serif text-3xl font-bold text-stone-950">
@@ -296,7 +354,11 @@ export function ServiceForms() {
           </button>
         </form>
 
-        <div className="space-y-6">
+        <div
+          className={`space-y-6 ${
+            mobileView === 'lacak' ? 'block' : 'hidden lg:block'
+          }`}
+        >
           <form
             action={trackAction}
             className="relative overflow-hidden rounded-2xl border border-stone-800 bg-emerald-950 p-6 text-white shadow-xl sm:p-8"
@@ -357,12 +419,17 @@ export function ServiceForms() {
             <h3 className="font-serif text-xl font-bold text-stone-950">
               3 Langkah Mudah
             </h3>
-            <div className="space-y-2.5 pt-1">
+            <StackedCardCarousel
+              ariaLabel="Alur Proses Layanan"
+              desktopGridClassName="md:grid-cols-1 md:gap-2.5"
+              className="pt-1"
+            >
               {processSteps.map((s) => (
                 <HoverExpandBox
                   key={s.step}
                   detailBadge={`Tahap ${s.step}`}
                   detailText={s.detail}
+                  className="h-full"
                 >
                   <div className="flex items-center gap-3">
                     <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-emerald-950 text-xs font-black text-amber-300">
@@ -377,7 +444,7 @@ export function ServiceForms() {
                   </div>
                 </HoverExpandBox>
               ))}
-            </div>
+            </StackedCardCarousel>
           </div>
         </div>
       </div>
@@ -387,7 +454,9 @@ export function ServiceForms() {
       <Reveal variant="up">
         <section
           id="aspirasi-warga"
-          className="relative overflow-hidden rounded-3xl border border-stone-200 bg-white p-6 shadow-md sm:p-10"
+          className={`relative overflow-hidden rounded-2xl border border-stone-200 bg-white p-5 shadow-md sm:rounded-3xl sm:p-10 ${
+            mobileView === 'aspirasi' ? 'block' : 'hidden lg:block'
+          }`}
         >
           <div className="marawa-rule absolute inset-x-0 top-0 h-1.5" />
           <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
